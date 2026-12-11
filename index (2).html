@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Business Diary</title>
+<meta name="claude:search" content="A guided desk and diary for small-business owners who work side by side with Claude. Step by step it builds a business Context Pack, audits and fixes a website and social profiles, plans, checks and schedules posts, and keeps a dated diary of every change, score and lesson. Clean white workspace with a left section rail, a yellow progress card and copy-ready prompts. Also known as a business setup wizard, content planner or presence tracker.">
+<meta name="theme-color" content="#ffd84a">
+<script>if(!window.claude&&/^https?:$/.test(location.protocol)){for(const[r,h]of[['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: calm, plain-spoken desk for busy owners; one next step at a time.
+   IDEA: a well-kept business diary with tabbed sections and a sticky progress note.
+   PICTURE: the working desk itself: rail of sections, yellow progress note, cards.
+   COLOUR and TYPE: white, ink #101418, yellow note #ffd84a, fluorescent green #2bff88 only for the next action; Manrope.
+   LAYOUT: header, yellow card, rail left + desk right; stacks to one column under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1215);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6470,#a3acb6);--line:light-dark(#dfe3e8,#2b3138);--soft:light-dark(#f4f6f8,#181c21);--card:light-dark(#ffffff,#14181c);--yel:#ffd84a;--grn:#2bff88;--red:light-dark(#b3261e,#ff8a80);--blue:light-dark(#1d5fd1,#8fb6ff);--focus:light-dark(#1d5fd1,#8fb6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;text-wrap:balance}h1{font-size:clamp(26px,4vw,36px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:18px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+pre,.scroll{overflow-x:auto}.scroll{position:relative}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px max(4vw,14px) 10px}
+.top p{margin:2px 0 0;color:var(--mute);max-width:62ch}
+.chip{text-align:left;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;overflow:hidden}.av img{width:100%;height:100%}
+.chip small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.pop{position:absolute;right:max(4vw,14px);top:74px;z-index:30;width:min(360px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 12px 40px rgb(0 0 0/.18)}
+.prog{margin:6px max(4vw,14px) 14px;background:var(--yel);color:#101418;border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.prog .bar{grid-column:1/-1;height:10px;border-radius:9px;background:rgb(16 20 24/.15);overflow:hidden}.prog .bar i{display:block;height:100%;background:#101418;border-radius:9px;transition:width .4s}
+.prog b{font-size:17px}.prog p{margin:0;font-size:14px}
+.mode{margin:0 max(4vw,14px) 10px;font-size:14px;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:0 max(4vw,14px) 60px;max-width:1360px}
+.rail{position:sticky;top:10px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.rail button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;text-align:left;padding:8px 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:600;font-size:15px}
+.rail button[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--ink)}
+.rail button:hover{background:var(--soft)}
+.tag{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.left{color:var(--red);border-color:currentColor}.tag.lock{opacity:.7}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scroll-snap-type:x proximity}.rail button{flex:none;border:1px solid var(--line);scroll-snap-align:start}}
+</style>
+<header class="top">
+  <div><h1>Smart Business Diary</h1><p>Your guided desk for working with Claude: build your business context, fix your online presence, run your posts, and keep a diary of everything.</p></div>
+  <div class="row"><button class="btn" id="instBtn" hidden>Install as desktop app</button><button class="chip" id="acct" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="acctAv">You</span><span><span id="acctName">Your account</span><small id="acctMail">Switch account or move answers</small></span></button></div>
+</header>
+<div class="pop" id="acctPop" role="dialog" aria-label="Account" hidden></div>
+<section class="prog" id="prog" aria-live="polite"></section>
+<p class="mode" id="mode">Checking whether Claude can answer inside this page…</p>
+<style>
+.desk{display:flex;flex-direction:column;gap:16px}.desk:focus{outline:none}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card.soft{background:var(--soft)}.card.go{border:2px solid var(--grn)}
+.lead{color:var(--mute);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px}.fld.wide{grid-column:1/-1}
+.lab{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;flex-wrap:wrap}
+.lab .req{color:var(--red)}.lab .you{font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:var(--ink);color:var(--bg)}
+input[type=text],input[type=url],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:96px;resize:vertical}textarea.big{min-height:180px}textarea.mono,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.box{position:relative}.box.ai input,.box.ai textarea,.box.ai select{border:2px dashed var(--blue)}
+.stamp{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);margin-top:2px}
+.magic{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;color:inherit}
+.btn:hover{background:var(--soft)}.btn.sm{min-height:44px;padding:6px 12px;font-size:14px}
+.btn.ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.next{background:var(--grn);color:#101418;border-color:#101418}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:800;cursor:help;position:relative;padding:0;min-height:0}
+.i::after{content:'';position:absolute;inset:-9px}
+.tip{position:absolute;z-index:40;max-width:300px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;line-height:1.45;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}.ticks label,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--ink)}
+.note{padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px}.note.red{color:var(--red);border:1px solid currentColor;background:none}
+.list{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.linkish{background:none;border:0;padding:0;min-height:0;color:var(--blue);text-decoration:underline;cursor:pointer;font-weight:600;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute)}
+td input{min-height:40px!important;font-size:14px!important;padding:6px 8px!important}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.card>h3:not(:first-child){margin-top:14px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.bars{display:flex;flex-direction:column;gap:8px}.bar2{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7em;gap:8px;align-items:center;font-size:14px}
+.bar2 .t{height:12px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}.bar2 .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.bar2 .t i.b{background:var(--mute);opacity:.55}.bar2 .t i.a{background:var(--ink);height:50%;top:auto}
+.st{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.st.ok{background:var(--ink);color:var(--bg)}.st.bad{color:var(--red);border:1px solid currentColor;background:none}
+.prog2{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.prog2 i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.live{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:13px;background:var(--soft);padding:10px;border-radius:10px}
+.dlg{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:12px}
+.dlg>div{background:var(--card);border-radius:16px;padding:18px;width:min(720px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(520px,calc(100vw - 24px));font-weight:600;box-shadow:0 8px 30px rgb(0 0 0/.3)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.dom dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}.dom dt{color:var(--mute);font-weight:700}.dom dd{margin:0}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.list li.item{align-items:stretch}.item h3,.card h3+h3{margin-top:8px}.item .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--mute);font-size:14px}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}.bar2{grid-template-columns:6.5em minmax(0,1fr) 5.5em}}
+</style>
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <main class="desk" id="desk" tabindex="-1"><div class="card"><p>Loading your diary…</p></div></main>
+</div>
+<div id="dlgRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+// ---------- Fixed data ----------
+const KEY='sbd_state_v1';
+const TODAY_CHECKED='2026-12-10';
+const DOMAINS=[
+ {k:'ca',l:'CA practice',kind:'service',offer:'Service tiers (GST, ITR, audit retainers)',timed:'Compliance deadlines (GST, advance tax, ITR)',run:'Filing-season capacity + document SOP',app:'Fee quote calculator',months:3,rules:'ICAI restricts advertising and solicitation; tax positions are drafts for the CA.',tools:['Tally','GST portal','Income Tax portal','Excel or Google Sheets','Zoho Books']},
+ {k:'legal',l:'Legal services',kind:'service',offer:'Drafting, filing support, retainers',timed:'Informational explainers only',run:'Matter load per person + intake SOP',app:'Document checklist app',months:6,rules:'Bar Council: no solicitation, no testimonials or claims of results; an advocate reviews everything.',tools:['SCC Online','Manupatra','e-Courts portal','Microsoft Word','Google Docs']},
+ {k:'career',l:'Career counselling',kind:'service',offer:'Assessment + sessions, application support',timed:'Exam and admission calendar',run:'Session slots vs peak-month enquiries',app:'Programme fee calculator',months:3,rules:'No admission or job promises; no minors\' data.',tools:['Calendly','Google Meet or Zoom','Google Forms','Excel or Google Sheets']},
+ {k:'recruit',l:'Recruitment',kind:'service',offer:'Per-hire fee, retainer, replacement guarantee',timed:'Hiring seasons in client sectors',run:'Recruiter capacity + sourcing SOP',app:'Placement fee calculator',months:3,rules:'No candidate data; no discriminatory criteria.',tools:['LinkedIn Recruiter','Naukri','An applicant tracking system','Excel or Google Sheets']},
+ {k:'coach',l:'Online coaching',kind:'service',offer:'Live vs recorded tiers, cohorts',timed:'Launch and batch dates',run:'Batch capacity + delivery SOP',app:'Enrolment desk app',months:3,rules:'No guaranteed results or income claims.',tools:['Zoom or Google Meet','A course platform','Razorpay or another payment link','WhatsApp Business']},
+ {k:'it',l:'IT services',kind:'service',offer:'Fixed-scope projects, support retainers, hourly blocks',timed:'Client budget cycles and product launches',run:'Developer capacity + delivery SOP',app:'Project estimate calculator',months:6,rules:'No client code or credentials in prompts; no claims of guaranteed uptime without a signed SLA.',tools:['Jira or Trello','GitHub','Slack','Google Workspace']},
+ {k:'dm',l:'Digital marketing agency',kind:'service',offer:'Monthly retainers, campaign packages, audits',timed:'Festive and sale seasons in client sectors',run:'Account load per executive + campaign SOP',app:'Retainer pricing calculator',months:3,rules:'No guaranteed rankings, followers or sales; results shown only with client permission.',tools:['Meta Business Suite','Google Ads','Canva','Google Analytics']},
+ {k:'consult',l:'Management/HR consulting',kind:'service',offer:'Diagnostics, projects, monthly advisory retainers',timed:'Financial-year planning and appraisal cycles',run:'Consultant days per project + engagement SOP',app:'Engagement scope calculator',months:6,rules:'No client names without permission; no guaranteed outcomes.',tools:['Microsoft Excel','PowerPoint or Google Slides','Zoom','Notion or Google Docs']},
+ {k:'health',l:'Healthcare',kind:'service',offer:'Consultations, packages, follow-up plans',timed:'Seasonal health awareness days',run:'Appointment slots per practitioner + intake SOP',app:'Appointment desk app',months:6,rules:'No cure or outcome claims; no patient data.',tools:['A clinic management system','Practo or Google Business Profile','WhatsApp Business','Google Sheets']},
+ {k:'realestate',l:'Real estate',kind:'service',offer:'Brokerage, site visits, project marketing',timed:'Launches, festive buying seasons, loan-rate changes',run:'Site visits per agent + enquiry SOP',app:'Site-visit scheduler',months:6,rules:'RERA number on project ads; no assured-returns claims.',tools:['99acres or MagicBricks','Housing.com','WhatsApp Business','A CRM sheet']},
+ {k:'mfg',l:'Manufacturing/food',kind:'product',offer:'Product range, bulk and distributor pricing',timed:'Festive demand and trade fairs',run:'Batch capacity + quality SOP',app:'Bulk order quote calculator',months:6,rules:'FSSAI labelling on food products; no health claims without approval.',tools:['Tally','IndiaMART','Excel or Google Sheets','WhatsApp Business']},
+ {k:'retail',l:'Retail/e-commerce',kind:'product',offer:'Product range, bundles, delivery options',timed:'Sale seasons and festivals',run:'Stock and dispatch capacity + order SOP',app:'Reorder planner',months:3,rules:'Prices and offers must be accurate on the day; no fake urgency or reviews.',tools:['Shopify or WooCommerce','Amazon or Flipkart seller hub','Shiprocket','WhatsApp Business']},
+ {k:'food',l:'Restaurant/catering',kind:'product',offer:'Menu, catering packages, delivery',timed:'Festivals, weddings and weekends',run:'Covers per shift + kitchen SOP',app:'Catering quote calculator',months:3,rules:'FSSAI licence number where required; no health claims.',tools:['Swiggy or Zomato partner app','Petpooja or another POS','WhatsApp Business','Google Business Profile']},
+ {k:'other',l:'Other (describe)',kind:'service',offer:'Your main services or products and how they are priced',timed:'Your busy seasons',run:'Capacity per person + main SOP',app:'Quote calculator',months:3,rules:'No claims you cannot prove; no client personal data.',tools:['Excel or Google Sheets','Gmail','WhatsApp Business']}
+];
+const BUILD_FOR=['All','Sales & enquiries','Marketing & content','Pricing & quotes','Delivery/operations','Billing & collections','Hiring & team','Client service'];
+const COMMON_TOOLS=['Gmail','Google Drive','WhatsApp Business','Canva','Calendly','Zoho','Microsoft 365'];
+const KEEP_TICKS=['Final pricing','Client sign-off','Payments','Hiring decisions','Final review of advice','Anything posted in public','Contracts and signatures'];
+const FILE_TYPES=['Resume/LinkedIn PDF','Company profile','Fee list','SOP','Other'];
+// Field list. sec: 1-4. ai: suggest|estimate|improve|sop|docs. you: owner types only.
+const FIELDS=[
+ {id:'name',sec:1,l:'Your name',h:'Your full name as clients see it.'},
+ {id:'role',sec:1,l:'Your role',h:'For example Founder, Partner, Director.',ai:'docs'},
+ {id:'business',sec:1,l:'Business name',h:'The name clients know you by.'},
+ {id:'city',sec:1,l:'City',h:'Where you work or serve clients from.'},
+ {id:'year',sec:1,l:'Year started',h:'Only if it is in your documents or you know it.'},
+ {id:'team_size',sec:1,l:'Team size',you:1,h:'You type this. Claude never guesses your team size.'},
+ {id:'team_roles',sec:1,l:'Team roles',you:1,ta:1,h:'You type this: who does what. Claude never guesses roles.'},
+ {id:'background',sec:1,l:'Your background',ta:1,ai:'docs',h:'Experience and qualifications, from your resume or LinkedIn PDF.'},
+ {id:'services',sec:2,l:'Services with fee',ta:1,ai:'docs',h:'Each service and what you charge. Only from your fee list or what you type.'},
+ {id:'packages',sec:2,l:'Packages',ta:1,ai:'suggest',h:'Ways to bundle your services. Suggestions are ideas for you to check.'},
+ {id:'clients',sec:2,l:'Clients',ta:1,ai:'estimate',h:'Who buys from you. If Claude estimates a split, it is labelled "Estimated sales potential", not your data.'},
+ {id:'find',sec:2,l:'How clients find you',ta:1,ai:'docs',h:'Referrals, search, social, events and so on.'},
+ {id:'newways',sec:2,l:'New ways to get clients',ta:1,ai:'suggest',h:'Ideas to try. Claude suggests; you decide.'},
+ {id:'usp',sec:2,l:'What makes you different',ta:1,ai:'improve',h:'Your USP (unique selling point): why a client picks you.'},
+ {id:'months',sec:2,l:'Goal timeline in months',num:1,ai:'suggest',h:'How far ahead your goals look. The default comes from your type of business.'},
+ {id:'g1',sec:2,l:'Goal 1',ai:'suggest',h:'Your most important goal for this period.'},
+ {id:'g2',sec:2,l:'Goal 2',ai:'suggest',h:'Optional second goal.'},
+ {id:'g3',sec:2,l:'Goal 3',ai:'suggest',h:'Optional third goal.'},
+ {id:'busy',sec:2,l:'Busy and quiet months',h:'Optional. Helps time your posts.'},
+ {id:'tools',sec:3,l:'Tools you use',ticks:1,h:'Tick what you use. Tools for your type of business come first.'},
+ {id:'drive',sec:3,l:'Google Drive folder name',h:'Optional. If you use Google Drive with Claude, prompts will say where to read and save files.'},
+ {id:'othertools',sec:3,l:'Other tools',h:'Anything not in the list.'},
+ {id:'workflow',sec:3,l:'How work flows',ta:1,ai:'sop',h:'From enquiry to delivery. "From my SOP" reads files you marked as SOP.'},
+ {id:'bottlenecks',sec:3,l:'Bottlenecks',ta:1,ai:'docs',h:'Where work gets stuck. Claude can suggest from your documents.'},
+ {id:'billing',sec:3,l:'How you bill',you:1,ta:1,h:'You type this: invoicing, advance, payment terms.'},
+ {id:'overdue',sec:3,l:'Overdue payments',you:1,ta:1,h:'You type this: roughly how much is overdue and how old. Never client names.'},
+ {id:'keep',sec:3,l:'What stays with you',ticks:1,h:'Decisions Claude only drafts for and you make yourself.'},
+ {id:'tone',sec:4,l:'Tone of voice',ai:'suggest',h:'How you sound: for example warm, precise, plain.'},
+ {id:'avoid',sec:4,l:'Words to avoid',ai:'suggest',h:'Words that sound wrong for you or break rules.'},
+ {id:'langs',sec:4,l:'Languages',h:'Languages you write and speak with clients.'},
+ {id:'rules',sec:4,l:'Professional rules',ta:1,ai:'suggest',h:'Rules your profession sets on advertising and claims. Prefilled from your type of business.'},
+ {id:'website',sec:4,l:'Website',h:'Your website address.'},
+ {id:'handles',sec:4,l:'Social handles',h:'Your usernames on each platform.'},
+ {id:'colours',sec:4,l:'Brand colours',ai:'suggest',h:'2 or 3 colour names with hex codes, for example Deep teal #0d7680.'}
+];
+const SUGGESTABLE=['packages','newways','months','g1','g2','g3','tone','avoid','rules','colours','bottlenecks','clients','usp'];
+const NEVER_AI=['team_size','team_roles','billing','overdue'];
+const BASE_REQ=['name','business','city','team_size','team_roles','services','usp','g1','tone','langs','rules'];
+const REQ_BY={'All':['find','workflow','billing'],'Sales & enquiries':['find','clients'],'Marketing & content':['find','avoid'],'Pricing & quotes':['packages'],'Delivery/operations':['workflow','bottlenecks'],'Billing & collections':['billing','overdue'],'Hiring & team':['workflow'],'Client service':['workflow','find']};
+const SECTIONS=[
+ {n:0,id:'start',l:'Start: your sources'},{n:1,id:'you',l:'You and the business'},{n:2,id:'clients',l:'Clients and offer'},{n:3,id:'work',l:'How you work'},{n:4,id:'voice',l:'Voice and rules'},{n:5,id:'pack',l:'Build your Context Pack'},{n:6,id:'setup',l:'Set up'},{n:7,id:'presence',l:'Build your presence'},{n:8,id:'run',l:'Run your presence'},{n:9,id:'flows',l:'Business workflows'},{n:10,id:'diary',l:'Diary'}];
+const PILLARS=['SEO','AEO','GEO','Entity consistency','Conversion','Originality'];
+const PILLAR_HELP={SEO:'SEO = being found by search engines such as Google.',AEO:'AEO = appearing in answer boxes and AI answers.',GEO:'GEO = being quoted by ChatGPT, Gemini, Claude and Perplexity.','Entity consistency':'Your name, place, offer and links match everywhere, so search and AI tools treat you as one business.',Conversion:'Turning visitors into enquiries.',Originality:'Your words and pictures are your own, not copied.'};
+const ORIG=['No key sentence matches another site in an exact-phrase search','No long text duplicated across your own pages','Generic claims ("leading", "best", "quality service") backed by a number, date, name or example','Images and video made by you or in Canva, HyperFrames or Claude Design, not taken from others'];
+const CHECKS={
+ website:{
+  SEO:['A sitemap exists (/sitemap.xml)','One H1 per page','Title and meta description present and specific to the city and service','Images have descriptive alt text','Pages are readable on a phone','Page speed looks reasonable [Inferred only]'],
+  AEO:['Key pages open with a 1–2 sentence direct answer','An FAQ section answers real client questions','Headings use the questions clients ask','Service pages say who it is for, what is included and how to start'],
+  GEO:['robots.txt does not block GPTBot, ClaudeBot, PerplexityBot or Google-Extended','An llms.txt file has been considered','JSON-LD Organization or LocalBusiness with areaServed','Pages state specific facts: years, numbers, places','An About page names the owner and their qualifications'],
+  'Entity consistency':['JSON-LD sameAs links to the social profiles','Business name is the same on every page','Contact details (phone, email, address) are consistent','Social profiles link back to the website'],
+  Conversion:['A clear call to action above the fold','Contact details are clickable and consistent','Enquiry form or WhatsApp link works','Fees, packages or "how to start" are visible','Proof shown (numbers, dates, examples) within professional rules'],
+  Originality:ORIG},
+ linkedin:{
+  SEO:['Headline states who you help + outcome + place','Custom profile URL with your name','Location set to your city','Skills list matches your services'],
+  AEO:['About opens with a direct line on what you do and for whom','Featured items explain your offer','Recent posts answer common client questions','Experience descriptions are plain and specific'],
+  GEO:['About includes specific facts (years, numbers, places)','Website link present','A company page exists and is linked','Name matches the website exactly'],
+  'Entity consistency':['Latest experience matches the business','Business name matches the website','Location matches the website','Profile photo and banner match your brand'],
+  Conversion:['About has a hook, proof (numbers) and a call to action','Featured section is used','Contact info or a booking link is present','Banner tells visitors the next step'],
+  Originality:ORIG},
+ instagram:{
+  SEO:['Name field contains a searchable keyword','Username is easy to read and spell','Category set correctly','Captions use the words clients search for'],
+  AEO:['Bio = who you help + place + call to action, within 150 characters','Highlights include an FAQ or "how it works"','Pinned posts answer top questions','Captions answer one question each'],
+  GEO:['Link in bio goes to your website','Profile mentions your city','Posts include specific facts','Facts match the website'],
+  'Entity consistency':['Same name and logo as the website','Website links back to Instagram','Contact button details match the website','Category matches your business'],
+  Conversion:['Working link in bio','Contact buttons set','Highlights organised','Recent posts match the content pillars','Pinned post has a call to action'],
+  Originality:ORIG},
+ facebook:{
+  SEO:['Correct category','Intro includes the keywords and city','About includes your services','Page username (URL) set'],
+  AEO:['About answers what, who and where','Services or FAQ section filled in','Posts answer client questions','Hours set'],
+  GEO:['Website and Instagram linked','About includes specific facts','Address matches the website','Recommendations visible [Observed only]'],
+  'Entity consistency':['Page name same as the website','Contact details consistent','Logo and cover match your brand','Instagram account linked'],
+  Conversion:['Call-to-action button set','Contact details complete','Messenger or WhatsApp works','Pinned post with your offer','Recent activity in the last 30 days'],
+  Originality:ORIG}
+};
+const PLATFORMS=[{k:'website',l:'Website',pre:'W'},{k:'linkedin',l:'LinkedIn',pre:'L'},{k:'instagram',l:'Instagram',pre:'I'},{k:'facebook',l:'Facebook',pre:'F'}];
+// Format table: owner-confirmed values, checked against help pages on TODAY_CHECKED.
+const FMT=[
+ {id:'f1',item:'Instagram/Facebook feed image',shape:'4:5',size:'1080 × 1350',len:'—',file:'JPG or PNG',text:'Instagram caption up to 2,200 characters; about 5 hashtags',note:'A 9:16 image was rejected for the feed. 3:4 works only when posting from the Instagram app; scheduling stops at 4:5.',src:'https://skedsocial.com/blog/instagram-dimensions-and-sizes',sn:'Sked Social (quotes Meta API limits)'},
+ {id:'f2',item:'Instagram/Facebook feed video',shape:'4:5',size:'1080 × 1350',len:'May be longer; plan one cut of about 30 seconds',file:'MP4',text:'Caption per platform',note:'A 9:16 video (1080 × 1920) was rejected for the feed with "Wrong aspect ratio".',src:'https://skedsocial.com/blog/instagram-dimensions-and-sizes',sn:'Sked Social + owner rejection'},
+ {id:'f3',item:'Reels (Instagram, Facebook)',shape:'9:16',size:'1080 × 1920',len:'Instagram Reels up to 3 minutes; plan about 30 seconds',file:'MP4',text:'Caption up to 2,200 characters; up to 5 hashtags',note:'Safe zone: keep text out of the top ~270 px, bottom ~670 px and ~65 px each side.',src:'https://www.hopperhq.com/blog/instagram-reel-size/',sn:'Hopper HQ (Meta safe-zone %)'},
+ {id:'f4',item:'Stories (Instagram, Facebook)',shape:'9:16',size:'1080 × 1920',len:'Facebook Story video at most 30 seconds',file:'MP4, JPG or PNG',text:'Short text inside the safe zone',note:'Meta\'s message: "Videos shared to your Facebook story can be up to 30 seconds long". Same safe zone as Reels.',src:'https://clipchamp.com/en/blog/facebook-stories-guide/',sn:'Clipchamp + owner-confirmed Meta message'},
+ {id:'f5',item:'Feed cover / thumbnail',shape:'4:5',size:'1080 × 1350',len:'—',file:'JPG or PNG',text:'—',note:'A 9:16 cover (1080 × 1920) only for Reels and Stories.',src:'https://buffer.com/resources/instagram-image-size/',sn:'Buffer'},
+ {id:'f6',item:'Instagram carousel',shape:'4:5 on every slide',size:'1080 × 1350',len:'Up to 20 slides',file:'JPG, PNG or MP4',text:'Caption up to 2,200 characters; up to 5 hashtags',note:'All slides use the shape of the first slide.',src:'https://superprofile.bio/guides/instagram-post-size',sn:'Superprofile (quotes Instagram Help Center)'},
+ {id:'f7',item:'Instagram hashtags',shape:'—',size:'—',len:'—',file:'—',text:'At most 5 hashtags per post or Reel',note:'Instagram moved from 30 to 5 hashtags from December 2025.',src:'https://later.com/blog/instagram-hashtags/amp',sn:'Later'},
+ {id:'f8',item:'LinkedIn carousel (document post)',shape:'4:5 or 1:1, same size on every page',size:'1080 × 1350',len:'Up to 300 pages, 100 MB',file:'PDF, one slide per page',text:'Post text up to 3,000 characters; no hashtags (house rule)',note:'PDFs with pages of different sizes must be fit to one size.',src:'https://www.linkedin.com/help/linkedin/answer/97459',sn:'LinkedIn Help'},
+ {id:'f9',item:'LinkedIn image',shape:'4:5 or 1:1',size:'1080 × 1350 or 1200 × 1200',len:'—',file:'JPG or PNG',text:'Post text up to 3,000 characters',note:'Use the 4:5 feed version of the visual.',src:'https://help.nuelink.com/article/134-how-to-create-and-schedule-a-linkedin-document-carousel-post-on-nuelink',sn:'Nuelink help'},
+ {id:'f10',item:'LinkedIn video',shape:'Between 1:2.4 and 2.4:1 (use 4:5)',size:'1080 × 1350',len:'3 seconds to 15 minutes; 75 KB to 5 GB',file:'MP4',text:'Post text up to 3,000 characters',note:'Plan the same ~30 second cut.',src:'https://www.linkedin.com/help/linkedin/answer/a548372',sn:'LinkedIn Help'},
+ {id:'f11',item:'YouTube Shorts',shape:'9:16 (square also counts)',size:'1080 × 1920',len:'Up to 3 minutes',file:'MP4',text:'Title and description',note:'Square or vertical uploads up to 3 minutes are treated as Shorts.',src:'https://support.google.com/youtube/answer/15424877',sn:'YouTube Help'}
+];
+const LESSONS=[
+ 'Always produce two versions of every visual: 4:5 for the feed, 9:16 for Reels and Stories.',
+ 'Feed cover images are 4:5; 9:16 covers are only for Reels and Stories.',
+ 'Stories: 30 seconds at most. Plan one cut of about 30 seconds for every platform.',
+ 'Keep the call to action inside the last 3 seconds and within 30 seconds. Trim pauses from the middle, never the end.',
+ 'LinkedIn gets its own caption with no hashtags; Instagram and Facebook get the caption plus about 5 hashtags.',
+ 'Don\'t use a link until it loads. Check every link before scheduling; until the site is live, the call to action is "Follow".',
+ 'Label made-up scenarios "(Illustrative example.)".',
+ 'Usual slots: Instagram/Facebook about 7 PM IST, LinkedIn about 9–10 AM IST.',
+ 'When the same video goes to the feed and a Story, schedule the Story 1 hour after the feed post.',
+ 'Give every scheduled item a distinct first caption line so it can be told apart in the Meta Business Suite calendar.',
+ 'LinkedIn carousels are uploaded as a PDF document post; scheduling is via the clock icon, then date and time, then confirm.',
+ 'On Meta Business Suite the file picker may need a workaround. Claude in Chrome should expect this and, if the upload fails, ask the owner to attach the file.',
+ 'Owner-only steps: Instagram bio edits on the phone; Meta permission and upload prompts; a "yes" before changing any already-scheduled post.',
+ 'Recording: glance at one line, then say it naturally rather than reading word for word; record each line as a short separate take, and Claude joins them and re-times the visuals.',
+ 'Never copy lines from other sites. If a line matches another site, rewrite it from the pack; don\'t just reword it.'
+];
+const WORKFLOWS=[
+ {k:'price',l:'Package and price',cats:['Sales & enquiries','Pricing & quotes']},
+ {k:'landing',l:'Landing page',cats:['Marketing & content','Sales & enquiries']},
+ {k:'proposal',l:'Proposal (Gmail draft, not sent)',cats:['Sales & enquiries','Pricing & quotes','Client service']},
+ {k:'crm',l:'CRM and follow-ups (drafts only)',cats:['Sales & enquiries','Client service']},
+ {k:'bills',l:'Bills check (no payments)',cats:['Billing & collections']},
+ {k:'overdue',l:'Chase overdue payments (drafts)',cats:['Billing & collections']},
+ {k:'feedback',l:'Client feedback',cats:['Client service','Marketing & content']},
+ {k:'capacity',l:'Capacity plan and SOP',cats:['Delivery/operations','Hiring & team']},
+ {k:'job',l:'Job post and interview kit',cats:['Hiring & team']},
+ {k:'apps',l:'Three Claude apps (fixed rules / AI-powered / upload)',cats:['Delivery/operations','Sales & enquiries','Client service']}
+];
+const PACK_SECTIONS=['Business_Profile','Brand_Voice','LinkedIn_Profile','Offer_and_Fees','Clients_and_Pipeline','Money','How_We_Work','My_Workshop_Sequence','Three_Claude_App_Ideas','Guardrails','Sources'];
+const PREFIX='Use my Context Pack in this Project (Context_Pack_FINAL.md) and follow its guardrails.';
+const CHROME='Use Claude in Chrome.';
+// ---------- Core: state, helpers, dialogs, AI layer ----------
+const $=(s,r=document)=>r.querySelector(s);const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowStamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function defaultPrefs(){return{platforms:{'LinkedIn profile':true,'LinkedIn page':false,Instagram:true,'Facebook page':true,'YouTube Shorts':false},times:{LinkedIn:'9:00–10:00 AM IST',Instagram:'7:00 PM IST',Facebook:'7:00 PM IST','YouTube Shorts':'7:00 PM IST'},days:'Tue, Thu, Sat',langs:'English',emoji:'light',tags:{LinkedIn:'none',Instagram:'about 5',Facebook:'about 5'},cta:'Follow for more',link:'',live:false,illus:true,canva:false,hyper:false}}
+function fresh(){return{v:1,cur:'start',src:{domain:'',other:'',buildFor:'All',files:[],links:{linkedin:'',website:'',instagram:'',facebook:'',c1:'',c2:'',c3:''},writeup:''},f:{},stamps:{},undo:{},missing:[],conf:{1:false,2:false,3:false,4:false},privTick:false,pack:{built:false,copied:false,text:'',date:'',instr:''},setup:{},prefs:defaultPrefs(),plag:{on:false,which:'Winston AI'},audits:{},cross:[],ptab:'website',fmt:clone(FMT),fmtDate:TODAY_CHECKED,lessons:LESSONS.map((t,i)=>({id:'L'+(i+1),text:t,on:true})),posts:[],qa:{},runLogs:[],createSel:'one',createIds:[],wf:{cur:0,st:{},res:{}},diary:[],dfilter:'all',reviews:[]}}
+let S=fresh();
+function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);S=Object.assign(fresh(),o);S.src=Object.assign(fresh().src,o.src||{});S.src.links=Object.assign(fresh().src.links,(o.src||{}).links||{});S.prefs=Object.assign(defaultPrefs(),o.prefs||{});}}catch(e){S=fresh()}}
+let saveT=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveT){saveT=1;toast('Your browser would not save here. Use "Move my answers" to keep a copy.')}}}
+function log(type,text,platform){S.diary.unshift({t:nowStamp(),type,text:String(text).slice(0,400),p:platform||'all'});save()}
+const dom=()=>DOMAINS.find(d=>d.k===S.src.domain);
+const isProduct=()=>(dom()||{}).kind==='product';
+const months=()=>S.f.months||(dom()?dom().months:3);
+function fieldLabel(fd){
+ if(fd.id==='services')return isProduct()?'Products with price':'Services with fee';
+ if(fd.id==='g1')return 'Goal 1 for the next '+months()+' months';
+ if(fd.id==='clients'&&S.stamps.clients==='estimate')return 'Estimated sales potential';
+ if(fd.id==='packages'&&isProduct())return 'Bundles and offers';
+ return fd.l}
+const reqList=()=>[...new Set(BASE_REQ.concat(REQ_BY[S.src.buildFor]||[]))];
+const filled=id=>{const v=S.f[id];return Array.isArray(v)?v.length>0:String(v==null?'':v).trim()!==''};
+const secMissing=n=>FIELDS.filter(fd=>fd.sec===n&&reqList().includes(fd.id)&&!filled(fd.id));
+const hasSource=()=>S.src.files.length>0||Object.values(S.src.links).some(v=>v.trim())||S.src.writeup.trim().length>0;
+const unlocked=()=>S.pack.built||S.pack.copied;
+const bname=()=>(S.f.business||'My Business').trim();
+const fileSafe=s=>s.replace(/[^A-Za-z0-9 ._-]/g,'').trim().replace(/\s+/g,'_')||'Business';
+
+// ---------- Toast, dialogs, tips ----------
+let toastT;
+function toast(msg){const r=$('#toastRoot');r.innerHTML='';const d=document.createElement('div');d.className='toast';d.textContent=msg;r.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>{r.innerHTML=''},4200)}
+let dlgClose=null,dlgReturn=null;
+function openDlg(html,onMount){closeDlg();dlgReturn=document.activeElement;const r=$('#dlgRoot');r.innerHTML='<div class="dlg" role="dialog" aria-modal="true"><div>'+html+'<div class="row"><button class="btn" data-x="close">Close</button></div></div></div>';const box=$('.dlg>div',r);
+ r.onclick=e=>{if(e.target.closest('[data-x=close]')||e.target.classList.contains('dlg'))closeDlg()};
+ dlgClose=closeDlg;if(onMount)onMount(box);const f=box.querySelector('textarea,input,button');if(f)f.focus();return box}
+function closeDlg(){const r=$('#dlgRoot');if(r)r.innerHTML='';dlgClose=null;if(dlgReturn&&dlgReturn.focus&&document.contains(dlgReturn))dlgReturn.focus();dlgReturn=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(dlgClose)closeDlg();hideTip();const p=$('#acctPop');if(!p.hidden)togglePop(false)}});
+// inline confirm (no window.confirm)
+function ask(msg,yesLabel,onYes){openDlg('<h3>'+esc(msg)+'</h3>',box=>{const b=document.createElement('button');b.className='btn ink';b.textContent=yesLabel;b.onclick=()=>{closeDlg();onYes()};box.querySelector('.row').prepend(b)})}
+let tipEl=null,tipFor=null;
+function showTip(btn){hideTip();tipFor=btn;tipEl=document.createElement('div');tipEl.className='tip';tipEl.setAttribute('role','tooltip');tipEl.textContent=btn.dataset.h;document.body.appendChild(tipEl);const r=btn.getBoundingClientRect();const w=Math.min(300,window.innerWidth-20);tipEl.style.maxWidth=w+'px';let x=r.left+window.scrollX-10;x=Math.max(10,Math.min(x,window.scrollX+window.innerWidth-w-10));tipEl.style.left=x+'px';tipEl.style.top=(r.bottom+window.scrollY+8)+'px'}
+function hideTip(){if(tipEl)tipEl.remove();tipEl=null;tipFor=null}
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.i');if(b&&b!==tipFor)showTip(b);else if(!b&&tipFor&&!tipFor.matches(':focus'))hideTip()});
+document.addEventListener('focusin',e=>{const b=e.target.closest('.i');if(b)showTip(b);else if(tipFor)hideTip()});
+document.addEventListener('click',e=>{const b=e.target.closest('.i');if(b){e.preventDefault();if(tipFor===b)hideTip();else showTip(b)}else if(tipFor&&!e.target.closest('.tip'))hideTip()});
+const help=t=>'<button type="button" class="i" aria-label="Help: '+esc(t)+'" data-h="'+esc(t)+'">i</button>';
+
+// ---------- Privacy scan ----------
+const PRIV=[
+ {k:'PAN number',re:/\b[A-Z]{5}[0-9]{4}[A-Z]\b/i},
+ {k:'12-digit Aadhaar number',re:/(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?![\d])/},
+ {k:'Card or account number (16–19 digits)',re:/(?<!\d)(?:\d[ -]?){15,18}\d(?!\d)/},
+ {k:'IFSC bank code',re:/\b[A-Z]{4}0[A-Z0-9]{6}\b/},
+ {k:'Password or OTP',re:/\b(password|passcode|otp)\b/i}];
+function scanText(t){const out=[];if(!t)return out;for(const p of PRIV){if(p.re.test(t))out.push(p.k)}return out}
+function privacyHits(){const hits=[];const add=(where,txt,go)=>{for(const k of scanText(txt))hits.push({where,k,go})};
+ for(const fd of FIELDS){const v=S.f[fd.id];if(typeof v==='string')add(fieldLabel(fd),v,{sec:SECTIONS[fd.sec].id,f:fd.id})}
+ add('Write-up / PROFILE NOTES',S.src.writeup,{sec:'start',f:'writeup'});
+ for(const[k,v]of Object.entries(S.src.links))add('Link: '+k,v,{sec:'start',f:'link_'+k});
+ S.src.files.forEach((fl,i)=>add('File: '+fl.name,fl.text,{sec:'start',f:'file_'+i}));
+ add('Call to action',S.prefs.cta+' '+S.prefs.link,{sec:'setup',f:'prefs'});
+ return hits}
+function privacyList(hits){return '<ul class="list">'+hits.map((h,i)=>'<li><span class="st bad">'+esc(h.k)+'</span><button class="linkish" data-act="gohit" data-i="'+i+'">'+esc(h.where)+'</button></li>').join('')+'</ul>'}
+let lastHits=[];
+function privacyBlock(){const h=privacyHits();if(!h.length)return false;lastHits=h;openDlg('<h3>Private details found</h3><p>These look like private numbers or passwords. Remove them before building or copying any prompt. Click one to go there.</p>'+privacyList(h));return true}
+function goHit(i){const h=lastHits[i];if(!h)return;closeDlg();go(h.go.sec,()=>{const el=document.querySelector('[data-focus="'+h.go.f+'"]')||document.getElementById('f_'+h.go.f);if(el){el.scrollIntoView({block:'center'});el.focus()}})}
+
+// ---------- Clipboard ----------
+async function copyText(text,where){try{await navigator.clipboard.writeText(text);toast('Copied. '+where);return true}catch(e){openDlg('<h3>Copy this text</h3><p class="muted">Your browser blocked copying. Select all in the box and copy it yourself. '+esc(where)+'</p><textarea class="mono big" readonly>'+esc(text)+'</textarea>',b=>{const t=b.querySelector('textarea');t.focus();t.select()});return false}}
+function copyPrompt(text,where){if(privacyBlock())return false;copyText(text,where);return true}
+const WHERE_PROJECT='Paste it into a chat in your Claude Project.';
+const WHERE_CHROME='Paste it into Claude in Chrome (the side panel in Chrome).';
+
+// ---------- Downloads ----------
+let DL=null;
+async function download(name,text){if(DL){try{await DL.save({filename:name,data:text});toast('Saved '+name);return true}catch(e){if(e&&e.code==='declined'){toast('Download cancelled.');return false}}}
+ copyText(text,'Saving files is not available here, so the text was copied instead. Paste it into a new file named '+name+'.');return false}
+
+// ---------- Ask Claude (sample) ----------
+let SAMPLE=null,MODE='paste',modeKnown=false;
+function setMode(m){MODE=m;modeKnown=true;const el=$('#mode');el.textContent=m==='claude'?'Claude can answer inside this page. Buttons marked with a star draft for you; you still check everything.':'Copy-and-paste mode: Claude can\'t answer inside this page here, so each step gives you a prompt to copy into Claude and a box to paste the reply back.';document.body.classList.toggle('paste',m!=='claude');render()}
+async function askClaude(prompt,onText,signal){const r=await SAMPLE(prompt,{onText:onText?(x=>onText(x.text)):undefined,signal,modelTier:'default'});return r.text}
+// Generic AI step: in Claude mode runs here; otherwise copy + paste back.
+function runAI(o){if(privacyBlock())return;
+ if(MODE==='claude'&&SAMPLE){const ac=new AbortController();openDlg('<h3>'+esc(o.title)+'</h3><p class="muted">Claude is working. Nothing is saved until you see the result.</p><div class="prog2"><i style="width:30%"></i></div><div class="live" aria-live="polite">Thinking…</div>',b=>{const live=b.querySelector('.live');const t0=Date.now();
+  askClaude(o.prompt,txt=>{live.textContent=txt;live.scrollTop=live.scrollHeight},ac.signal).then(txt=>{closeDlg();o.apply(txt)}).catch(e=>{if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','unavailable'].includes(e.code)){closeDlg();SAMPLE=null;setMode('paste');runAI(o)}else{live.textContent='Claude could not finish ('+(e&&e.message||'error')+'). You can try again, or use the copy-and-paste route.';const btn=document.createElement('button');btn.className='btn';btn.textContent='Use copy and paste instead';btn.onclick=()=>{closeDlg();pasteRoute(o)};b.querySelector('.row').prepend(btn)}});
+  b.querySelector('[data-x=close]').addEventListener('click',()=>ac.abort())});return}
+ pasteRoute(o)}
+function pasteRoute(o){openDlg('<h3>'+esc(o.title)+'</h3><p>1. Copy this prompt and paste it into '+(o.chrome?'Claude in Chrome':'a chat in your Claude Project (or any Claude chat)')+'.</p><textarea class="mono" readonly style="min-height:140px">'+esc(o.prompt)+'</textarea><div class="row"><button class="btn next" data-x="cp">Copy prompt</button></div><label class="fld"><span class="lab">2. Paste Claude\'s reply here</span><textarea class="mono big" data-x="paste" placeholder="Paste the whole reply"></textarea></label><div class="row"><button class="btn ink" data-x="apply">Use this reply</button></div>',b=>{
+  b.querySelector('[data-x=cp]').onclick=()=>copyText(o.prompt,o.chrome?WHERE_CHROME:WHERE_PROJECT);
+  b.querySelector('[data-x=apply]').onclick=()=>{const t=b.querySelector('[data-x=paste]').value.trim();if(!t){toast('Paste Claude\'s reply first.');return}closeDlg();o.apply(t)}})}
+// tolerant JSON pick
+function pickJSON(t,open){const i=t.indexOf(open);if(i<0)return null;const close=open==='{'?'}':']';let d=0,inS=false,escp=false;for(let j=i;j<t.length;j++){const c=t[j];if(inS){if(escp)escp=false;else if(c==='\\')escp=true;else if(c==='"')inS=false;continue}if(c==='"')inS=true;else if(c===open)d++;else if(c===close){d--;if(d===0){try{return JSON.parse(t.slice(i,j+1))}catch(e){return null}}}}return null}
+// ---------- Render framework ----------
+const R={};// section renderers: id -> html
+const AFTER={};// optional post-render hooks
+const ACT={};// data-act handlers
+function secTag(s){
+ if(s.n>=6&&!unlocked())return{c:'lock',t:'Locked'};
+ switch(s.n){
+  case 0:{const l=(S.src.domain?0:1)+(hasSource()?0:1);return l?{c:'left',t:l+' left'}:{c:'done',t:'Done'}}
+  case 1:case 2:case 3:case 4:{const l=secMissing(s.n).length;if(l)return{c:'left',t:l+' left'};return S.conf[s.n]?{c:'done',t:'Done'}:{c:'',t:'Check'}}
+  case 5:{if(S.pack.built)return{c:'done',t:'Done'};if(S.pack.copied)return{c:'done',t:'Copied'};const g=gates().filter(x=>!x.ok).length;return{c:g?'left':'',t:g?g+' left':'Ready'}}
+  case 6:{const d=SETUP_KEYS.filter(k=>S.setup[k]).length;return{c:d===SETUP_KEYS.length?'done':'',t:d+'/'+SETUP_KEYS.length}}
+  case 7:{const a=Object.keys(S.audits).filter(k=>S.audits[k].base).length;return{c:'',t:a+' audited'}}
+  case 8:{const p=S.posts.length,d=S.posts.filter(x=>x.status==='posted').length;return{c:'',t:p?d+'/'+p+' posted':'No posts'}}
+  case 9:{const d=WORKFLOWS.filter(w=>S.wf.st[w.k]==='done').length;return{c:'',t:d+'/'+wfList().length}}
+  case 10:return{c:'',t:S.diary.length+' entries'}}}
+function renderRail(){$('#rail').innerHTML=SECTIONS.map(s=>{const t=secTag(s);return '<button data-act="nav" data-sec="'+s.id+'" aria-current="'+(S.cur===s.id)+'"><span>'+s.n+' '+esc(s.l)+'</span><span class="tag '+t.c+'">'+esc(t.t)+'</span></button>'}).join('')}
+function nextAction(){
+ if(!S.src.domain)return{l:'Choose your type of business',sec:'start'};
+ if(!hasSource())return{l:'Add a source: a file, a link or a write-up',sec:'start'};
+ for(let n=1;n<=4;n++)if(!S.conf[n])return{l:'Check section '+n+': '+SECTIONS[n].l,sec:SECTIONS[n].id};
+ if(!unlocked())return{l:'Build your Context Pack',sec:'pack'};
+ const k=SETUP_KEYS.find(k=>!S.setup[k]);if(k)return{l:'Set up: '+SETUP_TITLES[k],sec:'setup'};
+ const pl=platformsWithLinks();const un=pl.find(p=>!(S.audits[p.k]&&S.audits[p.k].base));if(un)return{l:'Audit your '+un.l,sec:'presence'};
+ if(!S.posts.length)return{l:'Plan your 4-week content calendar',sec:'run'};
+ const p=S.posts.find(x=>x.status!=='posted');if(p)return{l:'Move '+p.id+' ('+p.topic+') to the next step',sec:'run'};
+ const w=wfList().find(w=>!S.wf.st[w.k]);if(w)return{l:'Workflow: '+w.l,sec:'flows'};
+ return{l:'Review your diary and plan next month',sec:'diary'}}
+function stage(){const n=SECTIONS.find(s=>s.id===S.cur).n;
+ if(n<=5){const steps=[!!S.src.domain,hasSource(),S.conf[1],S.conf[2],S.conf[3],S.conf[4],unlocked()];return{t:'Stage 1 · Build your context',d:steps.filter(Boolean).length,n:steps.length}}
+ if(n===6)return{t:'Stage 2 · Set up',d:SETUP_KEYS.filter(k=>S.setup[k]).length,n:SETUP_KEYS.length};
+ if(n===7){const items=Object.values(S.audits).flatMap(a=>a.items||[]);const ap=items.filter(i=>i.st!=='new');return{t:'Stage 3 · Build your presence',d:ap.filter(i=>i.st==='verified').length,n:Math.max(ap.length,1),u:'approved fixes verified'}}
+ if(n===8)return{t:'Stage 4 · Run your presence',d:S.posts.filter(x=>x.status==='posted').length,n:Math.max(S.posts.length,1),u:'posts live'};
+ if(n===9){const l=wfList();return{t:'Stage 5 · Business workflows',d:l.filter(w=>S.wf.st[w.k]==='done'||S.wf.st[w.k]==='skip').length,n:l.length}}
+ const all=[!!S.src.domain,hasSource(),S.conf[1],S.conf[2],S.conf[3],S.conf[4],unlocked(),...SETUP_KEYS.map(k=>!!S.setup[k])];return{t:'Overall',d:all.filter(Boolean).length,n:all.length}}
+function renderProg(){const st=stage(),na=nextAction();const pct=Math.round(100*st.d/Math.max(st.n,1));
+ $('#prog').innerHTML='<div><b>'+esc(st.t)+'</b><p>'+st.d+' of '+st.n+' '+esc(st.u||'steps done')+' · Next: '+esc(na.l)+'</p></div><button class="btn next" data-act="nav" data-sec="'+na.sec+'">Go to next step</button><div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Stage progress"><i style="width:'+pct+'%"></i></div>'}
+function lockedCard(s){return '<div class="card"><h2>'+s.n+' '+esc(s.l)+'</h2><p>This opens once your Context Pack is built, or its build prompt is copied, in section 5.</p><button class="btn ink" data-act="nav" data-sec="pack">Go to section 5</button></div>'}
+function render(){if(!$('#desk'))return;const s=SECTIONS.find(x=>x.id===S.cur)||SECTIONS[0];hideTip();
+ renderRail();renderProg();const keep=window.scrollY;
+ $('#desk').innerHTML=(s.n>=6&&!unlocked())?lockedCard(s):R[s.id]();
+ if(AFTER[s.id])AFTER[s.id]();window.scrollTo(0,keep)}
+function refreshStatus(){renderRail();renderProg();updateConfirms()}
+function go(id,then){S.cur=id;save();render();window.scrollTo(0,0);try{history.replaceState(null,'','#'+id)}catch(e){}const d=$('#desk');d.focus({preventScroll:true});if(then)setTimeout(then,30)}
+// path setter for data-s inputs
+function setPath(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]]}o[ks[ks.length-1]]=val}
+function getPath(path){return path.split('.').reduce((o,k)=>o==null?undefined:o[k],S)}
+
+// ---------- Events (delegated) ----------
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||a.disabled)return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a,e)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f){const id=t.dataset.f;S.f[id]=t.value;if(S.stamps[id]){delete S.stamps[id];const fl=t.closest('.fld');if(fl){const b=fl.querySelector('.box');b&&b.classList.remove('ai');const st=fl.querySelector('.stamp');st&&st.remove()}}
+  autoUnconfirm();save();refreshStatus();if(id==='months'){const l=document.querySelector('label[for=f_g1] .lt');if(l)l.textContent=fieldLabel(FIELDS.find(x=>x.id==='g1'))}return}
+ if(t.dataset.s&&t.type!=='checkbox'&&t.type!=='radio'&&t.tagName!=='SELECT'){setPath(t.dataset.s,t.value);save();refreshStatus()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.tick){const id=t.dataset.tick;const arr=Array.isArray(S.f[id])?S.f[id]:[];const v=t.value;S.f[id]=t.checked?[...new Set(arr.concat(v))]:arr.filter(x=>x!==v);autoUnconfirm();save();refreshStatus();return}
+ if(t.dataset.s&&(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT')){setPath(t.dataset.s,t.type==='checkbox'?t.checked:t.value);if(ON_CHANGE[t.dataset.s])ON_CHANGE[t.dataset.s](t);save();if(t.dataset.rr!=null)render();else refreshStatus()}
+ if(t.dataset.ch&&CH[t.dataset.ch])CH[t.dataset.ch](t)});
+const ON_CHANGE={},CH={};
+function autoUnconfirm(){for(let n=1;n<=4;n++)if(S.conf[n]&&secMissing(n).length)S.conf[n]=false}
+function updateConfirms(){$$('[data-act=confirm]').forEach(b=>{const n=+b.dataset.n;const m=secMissing(n);b.disabled=m.length>0;b.textContent=S.conf[n]?'Confirmed – this section looks right':'This section looks right';const note=$('#miss'+n);if(note)note.textContent=m.length?'Still needed: '+m.map(fieldLabel).join(', '):'All required answers are in.'})}
+ACT.nav=a=>go(a.dataset.sec);
+ACT.gohit=a=>goHit(+a.dataset.i);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SECTIONS.some(s=>s.id===h)&&h!==S.cur){S.cur=h;save();render()}});
+
+// ---------- Account chip ----------
+let ME=null;
+function togglePop(open){const p=$('#acctPop'),b=$('#acct');if(open===undefined)open=p.hidden;p.hidden=!open;b.setAttribute('aria-expanded',open);if(open){p.innerHTML='<h3>Your account</h3><p class="muted">'+(ME&&ME.name?'Signed in as <b>'+esc(ME.name)+'</b>'+(ME.email?' ('+esc(ME.email)+')':'')+'.':'Your name and email aren\'t available to this page here (they show when the page is opened inside Claude).')+' Your answers are saved in this browser only.</p><h3>Switch account</h3><p class="muted">To use another Claude account, open this app in another Chrome profile (Chrome menu › Profiles › add or choose a profile), sign in to Claude there and open the same link. Each profile keeps its own answers.</p><h3>Put it on your desktop</h3><p class=\"muted\">Opened from its own website, click <b>Install app</b> at the top of the page (or the install icon in Chrome\'s address bar). Opened from a Claude link, use Chrome\'s menu (⋮) › <b>Cast, save and share</b> › <b>Create shortcut</b> and tick <b>Open as window</b>.</p><div class="row"><button class="btn" data-act="copylink">Copy app link</button><button class="btn ink" data-act="move">Move my answers</button></div>';p.querySelector('button').focus()}}
+$('#acct').addEventListener('click',()=>togglePop());
+document.addEventListener('click',e=>{const p=$('#acctPop');if(!p.hidden&&!e.target.closest('#acctPop')&&!e.target.closest('#acct'))togglePop(false)});
+ACT.copylink=()=>{let u=location.href;try{if(document.referrer&&/claude\.ai/.test(document.referrer))u=document.referrer}catch(e){}copyText(u,'Open it in another Chrome profile.')};
+function showMe(){if(!ME)return;const n=ME.name||'You';$('#acctName').textContent=n;$('#acctMail').textContent=ME.email||'Switch account or move answers';const av=$('#acctAv');av.textContent='';if(ME.avatarUrl){const i=document.createElement('img');i.alt='';i.src=ME.avatarUrl;av.appendChild(i)}else av.textContent=n.slice(0,1)}
+
+// ---------- Move my answers ----------
+function encodeAll(){const json=JSON.stringify(S);const b=new TextEncoder().encode(json);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'SBD1:'+btoa(s)}
+function decodeAll(code){code=code.trim();if(!code.startsWith('SBD1:'))throw new Error('This code does not start with SBD1:');const bin=atob(code.slice(5).replace(/\s+/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);const o=JSON.parse(new TextDecoder().decode(b));if(!o||typeof o!=='object'||!o.src)throw new Error('This code does not hold Smart Business Diary answers');return o}
+ACT.move=()=>{togglePop(false);openDlg('<h3>Move my answers</h3><p>Copy one code that holds everything, then paste it into another copy of this app (another browser, profile or device) and press Load.</p><div class="row"><button class="btn next" data-x="cp">Copy all my answers as one code</button></div><label class="fld"><span class="lab">Paste a code to load</span><textarea class="mono" data-x="in" placeholder="SBD1:…"></textarea></label><p class="note red" data-x="err" hidden></p><div class="row"><button class="btn ink" data-x="ld">Load</button></div>',b=>{
+ b.querySelector('[data-x=cp]').onclick=()=>copyText(encodeAll(),'Paste it into "Move my answers" in the other copy and press Load.');
+ b.querySelector('[data-x=ld]').onclick=()=>{const err=b.querySelector('[data-x=err]');let o;try{o=decodeAll(b.querySelector('[data-x=in]').value)}catch(x){err.hidden=false;err.textContent=x.message;return}
+  ask('Replace everything in this copy with the answers in the code? This cannot be undone.','Yes, replace',()=>{S=Object.assign(fresh(),o);S.prefs=Object.assign(defaultPrefs(),o.prefs||{});save();render();toast('Answers loaded.')})}})};
+// ---------- Sections 0–5: build the context ----------
+const STAMP={docs:'From your documents',suggestion:'Suggestion – check',estimate:'Estimate, not your data'};
+const MAGIC={suggest:['Suggest','suggestion'],estimate:['Estimate','estimate'],improve:['Improve','suggestion'],sop:['From my SOP','docs'],docs:['From my documents','docs']};
+function fieldHTML(fd){const req=reqList().includes(fd.id);const id='f_'+fd.id;const v=S.f[fd.id];const st=S.stamps[fd.id];
+ let ctl;
+ if(fd.ticks){const opts=fd.id==='tools'?[...(dom()?dom().tools:[]),...COMMON_TOOLS.filter(t=>!(dom()&&dom().tools.includes(t)))]:KEEP_TICKS;const arr=Array.isArray(v)?v:[];
+  ctl='<div class="ticks" role="group" aria-labelledby="'+id+'_l">'+opts.map(o=>'<label><input type="checkbox" data-tick="'+fd.id+'" value="'+esc(o)+'"'+(arr.includes(o)?' checked':'')+'>'+esc(o)+'</label>').join('')+'</div>'}
+ else if(fd.ta)ctl='<textarea id="'+id+'" data-f="'+fd.id+'" data-focus="'+fd.id+'">'+esc(v||'')+'</textarea>';
+ else ctl='<input type="'+(fd.num?'number':'text')+'" id="'+id+'" data-f="'+fd.id+'" data-focus="'+fd.id+'" value="'+esc(fd.id==='months'&&!v?'':(v||''))+'"'+(fd.id==='months'?' min="1" max="36" placeholder="'+(dom()?dom().months:3)+'"':'')+'>';
+ const magic=(fd.ai&&!fd.you)?'<div class="magic">'+'<button type="button" class="btn sm" data-act="magic" data-id="'+fd.id+'">★ '+MAGIC[fd.ai][0]+'</button>'+(S.undo[fd.id]!==undefined?'<button type="button" class="btn sm" data-act="undo" data-id="'+fd.id+'">Undo</button>':'')+'</div>':'';
+ return '<div class="fld'+(fd.ta||fd.ticks?' wide':'')+'"><label class="lab" '+(fd.ticks?'id="'+id+'_l"':'for="'+id+'"')+'><span class="lt">'+esc(fieldLabel(fd))+'</span>'+(req?'<span class="req" aria-label="required">*</span>':'')+(fd.you?'<span class="you">YOU TYPE</span>':'')+help(fd.h)+'</label><div class="box'+(st?' ai':'')+'">'+ctl+'</div>'+(st?'<span class="stamp">'+STAMP[st]+'</span>':'')+magic+'</div>'}
+function sectionForm(n,intro){const fs=FIELDS.filter(f=>f.sec===n);const m=secMissing(n);
+ return '<div class="card"><h2>'+n+' '+esc(SECTIONS[n].l)+'</h2><p class="lead">'+intro+'</p><div class="grid">'+fs.map(fieldHTML).join('')+'</div></div><div class="card soft"><p id="miss'+n+'" class="muted">'+(m.length?'Still needed: '+esc(m.map(fieldLabel).join(', ')):'All required answers are in.')+'</p><div class="row"><button class="btn ink" data-act="confirm" data-n="'+n+'"'+(m.length?' disabled':'')+'>'+(S.conf[n]?'Confirmed – this section looks right':'This section looks right')+'</button>'+(n<4?'<button class="btn" data-act="nav" data-sec="'+SECTIONS[n+1].id+'">Next section</button>':'<button class="btn" data-act="nav" data-sec="pack">Go to Build your Context Pack</button>')+'</div></div>'}
+ACT.confirm=a=>{const n=+a.dataset.n;if(secMissing(n).length)return;S.conf[n]=true;save();log('section','Confirmed section '+n+': '+SECTIONS[n].l);refreshStatus();toast('Section '+n+' confirmed.')};
+R.you=()=>sectionForm(1,'Who you are and the basics of the business. Starred answers are required for what you chose to build. Fields marked YOU TYPE are never filled by Claude.');
+R.clients=()=>sectionForm(2,'What you sell, to whom, and what you want next. Claude can suggest packages and goals, and estimate a client split; those are labelled for you to check.');
+R.work=()=>sectionForm(3,'How work gets done, the tools you use and what stays with you. Billing and overdue amounts are yours to type.');
+R.voice=()=>sectionForm(4,'How you sound and the rules you must follow. Professional rules are prefilled from your type of business.');
+
+// ---------- Section 0 ----------
+R.start=()=>{const d=dom();const L=S.src.links;const linkF=(k,l,h)=>'<div class="fld"><label class="lab" for="link_'+k+'">'+l+help(h)+'</label><input type="url" id="link_'+k+'" data-focus="link_'+k+'" data-s="src.links.'+k+'" value="'+esc(L[k])+'" placeholder="https://"></div>';
+ return '<div class="card"><h2>0 Start: your sources</h2><p class="lead">Tell the app what kind of business you run and give it what you already have. Claude reads these to fill in the next sections; you check everything.</p><div class="grid">'+
+ '<div class="fld"><label class="lab" for="dom">Type of business<span class="req">*</span>'+help('Sets the professional rules, timing and first app idea for your business.')+'</label><select id="dom" data-s="src.domain" data-rr><option value="">Choose…</option>'+DOMAINS.map(x=>'<option value="'+x.k+'"'+(S.src.domain===x.k?' selected':'')+'>'+esc(x.l)+'</option>').join('')+'</select></div>'+
+ (S.src.domain==='other'?'<div class="fld"><label class="lab" for="oth">Describe your business'+help('One line, for example "Interior design studio".')+'</label><input type="text" id="oth" data-s="src.other" value="'+esc(S.src.other)+'"></div>':'')+
+ '<div class="fld"><label class="lab" for="bf">Build for'+help('Decides which answers are required and which business workflows show in section 9.')+'</label><select id="bf" data-s="src.buildFor" data-rr>'+BUILD_FOR.map(x=>'<option'+(S.src.buildFor===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div></div>'+
+ (d?'<div class="card soft dom" style="margin-top:14px"><h3>'+esc(d.l)+(d.kind==='product'?' · product business':' · service business')+'</h3><dl><dt>Offer step</dt><dd>'+esc(d.offer)+'</dd><dt>Content timed to</dt><dd>'+esc(d.timed)+'</dd><dt>Run step</dt><dd>'+esc(d.run)+'</dd><dt>First app</dt><dd>'+esc(d.app)+'</dd></dl><p class="muted" style="margin:8px 0 0">Goal timeline: '+d.months+' months · Rules: '+esc(d.rules)+'</p></div>':'')+'</div>'+
+ '<div class="card"><h3>Upload your documents'+help('PDF, Word (.docx), .txt or .md. Several at once. Text is read inside your browser and capped at 40,000 characters per file.')+'</h3><label class="btn" for="up">Choose files</label><input id="up" class="sr" type="file" multiple accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="muted" id="upMsg" aria-live="polite"></p>'+
+ (S.src.files.length?'<ul class="list">'+S.src.files.map((f,i)=>'<li class="item" data-focus="file_'+i+'" tabindex="-1"><div class="hd"><b>'+esc(f.name)+'</b><span class="muted">'+f.chars.toLocaleString('en-IN')+' characters'+(f.cut?' (cut to 40,000)':'')+'</span></div><div class="row"><label class="sr" for="ft'+i+'">File type</label><select id="ft'+i+'" data-s="src.files.'+i+'.type" style="max-width:240px">'+FILE_TYPES.map(t=>'<option'+(f.type===t?' selected':'')+'>'+t+'</option>').join('')+'</select><button class="btn sm" data-act="rmfile" data-i="'+i+'">Remove</button></div></li>').join('')+'</ul>':'<p class="muted">No files yet.</p>')+'</div>'+
+ '<div class="card"><h3>Your links</h3><div class="grid">'+linkF('linkedin','LinkedIn','Your LinkedIn profile or company page.')+linkF('website','Website','Your website home page.')+linkF('instagram','Instagram','Your Instagram profile.')+linkF('facebook','Facebook','Your Facebook page.')+linkF('c1','Competitor 1 (optional)','A competitor you watch. Never invented by Claude.')+linkF('c2','Competitor 2 (optional)','Optional.')+linkF('c3','Competitor 3 (optional)','Optional.')+'</div></div>'+
+ '<div class="card go"><h3>Fetch my profiles with Claude in Chrome</h3><p>If you have Claude in Chrome installed, copy this prompt into it. It opens your pages, reads them only, changes nothing, and gives back one block that starts with PROFILE NOTES. Paste that block into the box below. If you don\'t have Claude in Chrome, copy your About text by hand instead.</p><button class="btn next" data-act="chromefetch">Copy Chrome prompt</button></div>'+
+ '<div class="card"><div class="fld"><label class="lab" for="wu">Write-up, About page or PROFILE NOTES'+help('Paste your About page, a short write-up, or the PROFILE NOTES block from Claude in Chrome.')+'</label><textarea id="wu" class="big" data-s="src.writeup" data-focus="writeup">'+esc(S.src.writeup)+'</textarea></div></div>'+
+ '<div class="card"><h3>Read my sources</h3><p class="lead">Claude reads everything above and fills the next sections. It only marks facts found in your material as "From your documents", labels ideas as suggestions, never invents names, prices, years, clients or amounts, and never fills team size or roles. Anything you typed is left alone.</p><button class="btn ink" data-act="readsrc"'+(hasSource()&&S.src.domain?'':' disabled')+'>Read my sources</button>'+(!S.src.domain||!hasSource()?'<p class="muted">Choose your type of business and add at least one source first.</p>':'')+missingHTML()+'</div>'}
+function missingHTML(){if(!S.missing.length)return '';return '<div style="margin-top:14px"><h3>Missing from your material</h3><ul class="list">'+S.missing.map((m,i)=>'<li class="item"><div><b>'+esc(m.what)+'</b><div class="muted">'+esc(m.why||'')+'</div></div><div class="row"><button class="btn sm" data-act="addit" data-i="'+i+'">Add it</button><button class="btn sm" data-act="skipit" data-i="'+i+'">Proceed without</button></div></li>').join('')+'</ul></div>'}
+ACT.addit=a=>{const m=S.missing[+a.dataset.i];const fd=FIELDS.find(f=>f.id===m.field);if(!fd){toast('Add it in the section where it fits.');return}go(SECTIONS[fd.sec].id,()=>{const el=document.getElementById('f_'+fd.id);if(el){el.scrollIntoView({block:'center'});el.focus()}})};
+ACT.skipit=a=>{S.missing.splice(+a.dataset.i,1);save();render()};
+ON_CHANGE['src.domain']=()=>{const d=dom();if(d&&(!S.f.rules||S.f.rulesAuto)){S.f.rules=d.rules;S.f.rulesAuto=true}};
+ACT.rmfile=a=>{const i=+a.dataset.i;const f=S.src.files[i];ask('Remove '+f.name+'?','Remove',()=>{S.src.files.splice(i,1);save();render()})};
+
+// ---------- Uploads ----------
+const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',mammoth:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'};
+const loaded={};
+function loadScript(u){if(!loaded[u])loaded[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete loaded[u];rej(new Error('Could not load a reader for this file type. Check your connection and try again, or paste the text instead.'))};document.head.appendChild(s)});return loaded[u]}
+async function pdfText(buf){await loadScript(LIB.pdf);await loadScript(LIB.pdfw);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;const doc=await lib.getDocument({data:buf}).promise;let out='';for(let p=1;p<=doc.numPages&&out.length<40000;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();out+=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n'}return out}
+async function docxText(buf){await loadScript(LIB.mammoth);const r=await window.mammoth.extractRawText({arrayBuffer:buf});return r.value}
+function guessType(n){n=n.toLowerCase();if(/company|brochure|about|corporate/.test(n))return 'Company profile';if(/resume|cv\b|linkedin|profile/.test(n))return 'Resume/LinkedIn PDF';if(/fee|price|tariff|rate|quote/.test(n))return 'Fee list';if(/sop|process|procedure|checklist|workflow/.test(n))return 'SOP';return 'Other'}
+async function handleFiles(list){const msg=$('#upMsg');const notes=[];for(const file of list){const ext=(file.name.split('.').pop()||'').toLowerCase();try{if(msg)msg.textContent='Reading '+file.name+'…';let text='';
+  if(ext==='pdf')text=await pdfText(await file.arrayBuffer());else if(ext==='docx')text=await docxText(await file.arrayBuffer());else if(ext==='txt'||ext==='md')text=await file.text();else{notes.push(file.name+': this file type is not supported. Use PDF, .docx, .txt or .md.');continue}
+  notes.push(...addFileText(file.name,text,ext))}catch(e){notes.push(file.name+': '+(e.message||'could not be read.'))}}
+ save();render();const m=$('#upMsg');if(m)m.textContent=notes.join(' ')||'Done.'}
+function addFileText(name,text,ext){const notes=[];text=String(text||'').replace(/\u0000/g,'');if(text.trim().length<40){notes.push(name+': '+(ext==='pdf'?'looks like a scanned PDF, paste the text instead.':'has almost no text, paste the text instead.'));return notes}
+ const cut=text.length>40000;const t=text.slice(0,40000);S.src.files.push({name,type:guessType(name),text:t,chars:t.length,cut});const n=fillFromText(text);notes.push(name+' read'+(cut?' (cut to 40,000 characters)':'')+'.'+(n?' Found '+n+' profile link'+(n>1?'s':'')+'.':''));const h=scanText(t);if(h.length)notes.push('Private details found in '+name+': '+h.join(', ')+'. Building and copying are blocked until you remove the file or the text.');return notes}
+function detectLinks(text){const t=String(text).replace(/\/\s*\r?\n\s*/g,'/').replace(/-\s*\r?\n\s*/g,'-').replace(/\s*\r?\n\s*-(?=[A-Za-z0-9])/g,'-');const out={};
+ let m=t.match(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|company)\/[A-Za-z0-9_%\-]+/i);if(m)out.linkedin='https://www.'+m[0].replace(/^https?:\/\//i,'').replace(/^[a-z]{2,3}\.(?=linkedin)/i,'');
+ m=[...t.matchAll(/(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)/gi)].find(x=>!['p','reel','reels','explore','stories'].includes(x[1].toLowerCase()));if(m)out.instagram='https://www.instagram.com/'+m[1].replace(/\.$/,'');
+ m=[...t.matchAll(/(?:https?:\/\/)?(?:www\.|m\.)?facebook\.com\/([A-Za-z0-9_.\-]+(?:\/[A-Za-z0-9_.\-]+)?)/gi)].find(x=>!/^(sharer|share|login|dialog|plugins)/i.test(x[1]));if(m)out.facebook='https://www.facebook.com/'+m[1].replace(/[.\-]$/,'');
+ return out}
+function fillFromText(text,path){if(path&&path!=='src.writeup')return 0;const f=detectLinks(text);let n=0;for(const k of Object.keys(f)){if(!S.src.links[k].trim()){S.src.links[k]=f[k];n++}}return n}
+document.addEventListener('change',e=>{if(e.target.id==='up'&&e.target.files.length){handleFiles([...e.target.files]);e.target.value=''}
+ if(e.target.dataset&&e.target.dataset.s==='src.writeup'){const n=fillFromText(e.target.value,'src.writeup');if(n){save();render();toast('Found '+n+' profile link'+(n>1?'s':'')+' in your write-up.')}}});
+
+// ---------- Prompts for sections 0–5 ----------
+function factsBlock(withLabels=true){const d=dom();const L=S.src.links;const lines=['Type of business: '+(d?d.l:'not chosen')+(S.src.domain==='other'&&S.src.other?' ('+S.src.other+')':'')+(d?' ['+d.kind+' business]':''),'Build for: '+S.src.buildFor];
+ if(d)lines.push('Offer step: '+d.offer,'Content timed to: '+d.timed,'Run step: '+d.run,'First app: '+d.app,'Goal timeline: '+months()+' months');
+ for(const fd of FIELDS){const v=S.f[fd.id];if(!filled(fd.id))continue;const val=Array.isArray(v)?v.join(', '):String(v).trim();const st=S.stamps[fd.id];lines.push(fieldLabel(fd)+': '+val+(withLabels&&st?' ['+(st==='estimate'?'ESTIMATE – not owner data':st==='suggestion'?'Suggestion – owner to check':'From documents')+']':''))}
+ const links=['linkedin','website','instagram','facebook'].filter(k=>L[k]).map(k=>k+': '+L[k]);if(links.length)lines.push('Profile links: '+links.join(' | '));
+ const comp=['c1','c2','c3'].map(k=>L[k]).filter(Boolean);lines.push('Competitor links: '+(comp.length?comp.join(' | '):'none given'));
+ return lines.map(l=>'- '+l).join('\n')}
+function sourcesBlock(max=180000){let out='';if(S.src.writeup.trim())out+='\n### Write-up / About / PROFILE NOTES\n'+S.src.writeup.trim()+'\n';for(const f of S.src.files){out+='\n### File: '+f.name+' (type: '+f.type+')\n'+f.text+'\n'}return out.length>max?out.slice(0,max)+'\n[…cut for length]':out}
+ACT.chromefetch=()=>{const L=S.src.links;const pages=['linkedin','website','instagram','facebook'].filter(k=>L[k]).map(k=>'- '+L[k]);
+ const p=CHROME+'\nOpen these pages of mine one at a time'+(pages.length?':\n'+pages.join('\n'):' (my LinkedIn profile, website, Instagram and Facebook page; ask me for the links if you don\'t know them).')+'\n\nRules: read only, change nothing. Do not click Follow, Connect, Message, Like, Edit or any button that changes anything. Do not log in for me; if a page needs a login, a password, an OTP, a CAPTCHA or a payment, stop and tell me, and mark that page [Not Accessible].\n\nFor each page, note: the name shown, headline or bio, About text (word for word where short), services or products and any prices shown, location, contact details shown publicly, links to other profiles, and the topics of the last 5 posts. Do not guess anything that is not on the page.\n\nReturn ONE block of plain text, nothing before it, that starts with the line PROFILE NOTES, then one short section per page.';
+ copyPrompt(p,WHERE_CHROME+' Then paste its PROFILE NOTES block into the write-up box.')};
+function readPrompt(){const ids=FIELDS.filter(f=>!NEVER_AI.includes(f.id)&&!f.ticks).map(f=>f.id+' ('+fieldLabel(f)+(SUGGESTABLE.includes(f.id)?'; suggestion allowed':'')+(f.id==='clients'?'; estimate allowed':'')+')');
+ return 'You are filling a business profile form for a small-business owner from their own material.\n\nReturn ONLY JSON, no other text, in exactly this shape:\n{"fields":{"<id>":{"v":"text","b":"docs"|"suggestion"|"estimate"}},"missing":[{"what":"…","why":"…","field":"<id>"}],"links":{"linkedin":"","instagram":"","facebook":"","website":""}}\n\nRules:\n- "docs" is only for facts that are in the material below.\n- Never invent names, prices, fees, years, clients, billing or overdue amounts. If they are not in the material, leave the field out and add it to "missing".\n- Suggestions ("b":"suggestion") are allowed only for: packages, newways, months, g1, g2, g3, tone, avoid, rules, colours, bottlenecks, usp (as an improved wording).\n- A client split may be given only as "b":"estimate" in "clients", and must start with "Estimated sales potential:".\n- Never fill team size or team roles, billing or overdue (the owner types these).\n- Brand colours as 2–3 names with hex codes.\n- months is a number.\n- Return any profile links you find in "links".\n\nField ids you may use:\n'+ids.join('\n')+'\n\nWhat the owner has already told us (do not contradict it):\n'+factsBlock()+'\n\nThe owner\'s material:\n'+sourcesBlock()}
+ACT.readsrc=()=>runAI({title:'Read my sources',prompt:readPrompt(),apply:applyRead});
+function applyRead(txt){const o=pickJSON(txt,'{');if(!o||typeof o!=='object'){openDlg('<h3>That reply was not the expected JSON</h3><p>Ask Claude to "return only the JSON", then paste again.</p>');return}
+ let n=0,skipped=0;const fields=o.fields||{};
+ for(const[id,val]of Object.entries(fields)){const fd=FIELDS.find(f=>f.id===id);if(!fd||NEVER_AI.includes(id)||fd.ticks)continue;let v=val&&typeof val==='object'?val.v:val;let b=val&&val.b;if(v==null||String(v).trim()==='')continue;
+  if(b!=='docs'&&b!=='suggestion'&&b!=='estimate')b='suggestion';if(b==='suggestion'&&!SUGGESTABLE.includes(id))continue;if(b==='estimate'&&id!=='clients')b='suggestion';
+  if(filled(id)&&!S.stamps[id]){skipped++;continue}
+  if(Array.isArray(v))v=v.join('\n');S.f[id]=String(v).trim();S.stamps[id]=b;n++;if(id==='rules')delete S.f.rulesAuto}
+ const lk=o.links||{};let ln=0;for(const k of['linkedin','instagram','facebook','website']){if(lk[k]&&/^https?:\/\//i.test(lk[k])&&!S.src.links[k].trim()){S.src.links[k]=String(lk[k]);ln++}}
+ S.missing=Array.isArray(o.missing)?o.missing.filter(m=>m&&m.what).map(m=>({what:String(m.what),why:String(m.why||''),field:String(m.field||'')})):[];
+ autoUnconfirm();save();log('sources','Read my sources: filled '+n+' answers'+(ln?', '+ln+' links':'')+(skipped?'; kept '+skipped+' you typed':''));render();toast('Filled '+n+' answers. Check the stamped boxes in sections 1–4.'+(skipped?' Your own answers were kept.':''))}
+// magic buttons
+ACT.magic=a=>{const fd=FIELDS.find(f=>f.id===a.dataset.id);const kind=MAGIC[fd.ai];
+ const p='Write the text for one field of a small-business profile: "'+fieldLabel(fd)+'".\nTask: '+({suggest:'suggest a good value',estimate:'give an estimated split of likely clients, starting with "Estimated sales potential:" and clearly an estimate',improve:'improve the wording of the current value; keep every fact, add none',sop:'summarise how work flows, only from the files marked SOP',docs:'take it only from the owner\'s documents'}[fd.ai])+'.\nReturn ONLY the text for the box, no heading, no quotes, no preamble. Under 120 words.\nNever invent names, prices, years, clients, billing or overdue amounts. If the material does not contain it, reply exactly: NOT IN MY MATERIAL\nCurrent value: '+(S.f[fd.id]||'(empty)')+'\n\nBusiness facts:\n'+factsBlock()+'\n\nMaterial:\n'+(fd.ai==='sop'?S.src.files.filter(f=>f.type==='SOP').map(f=>f.name+':\n'+f.text).join('\n\n')||'(no files typed SOP)':sourcesBlock(60000));
+ runAI({title:'★ '+kind[0]+': '+fieldLabel(fd),prompt:p,apply:t=>{t=t.trim().replace(/^["']|["']$/g,'');if(/^NOT IN MY MATERIAL/i.test(t)){toast('Not found in your material. Type it yourself.');return}S.undo[fd.id]=S.f[fd.id]||'';S.f[fd.id]=t;S.stamps[fd.id]=kind[1];save();render()}})};
+ACT.undo=a=>{const id=a.dataset.id;S.f[id]=S.undo[id];delete S.undo[id];delete S.stamps[id];save();render()};
+
+// ---------- Section 5 ----------
+function gates(){const hits=privacyHits();const firstMiss=[1,2,3,4].find(n=>secMissing(n).length);const firstUnconf=[1,2,3,4].find(n=>!S.conf[n]);
+ return[{l:'Type of business chosen',ok:!!S.src.domain,sec:'start'},{l:'At least one source added',ok:hasSource(),sec:'start'},{l:'Required answers filled',ok:!firstMiss,sec:firstMiss?SECTIONS[firstMiss].id:'you'},{l:'All 4 sections confirmed',ok:!firstUnconf,sec:firstUnconf?SECTIONS[firstUnconf].id:'you'},{l:'Privacy check ticked, no private numbers found',ok:S.privTick&&!hits.length,sec:'pack'}]}
+function packSpec(list){const spec={Business_Profile:'who the owner is, what the business does, where, since when, team (exactly as typed).',Brand_Voice:'tone, words to avoid, languages, brand colours, 5 sample lines in this voice.',LinkedIn_Profile:'3 headline options (who you help + outcome + place), an About draft with hook, proof and call to action, Featured ideas. Drafts only.',Offer_and_Fees:'services or products with fees exactly as given; packages labelled "Suggestion – check".',Clients_and_Pipeline:'clients, how they find the business, new ways to get clients; any client split labelled "ESTIMATE – Estimated sales potential".',Money:'how billing works and overdue amounts exactly as typed; never invent amounts.',How_We_Work:'workflow, tools, bottlenecks, what stays with the owner, Google Drive folder if given.',My_Workshop_Sequence:'the order of steps the owner will run with Claude, from Project setup to presence audit, content and business workflows, matched to "Build for" and the goals.',Three_Claude_App_Ideas:'three app ideas: app 1 = the domain\'s first app ('+(dom()?dom().app:'quote calculator')+') with fixed rules, app 2 AI-powered, app 3 works from an upload. For each: purpose, inputs, outputs.',Guardrails:'professional rules, draft-only (the owner approves anything sent, posted, paid, priced or signed), never invent facts, keep labels, no client personal data, PAN, Aadhaar, bank details or passwords.',Sources:'list of files, links and date used.'};
+ return list.map((k,i)=>'## '+(PACK_SECTIONS.indexOf(k)+1)+'. '+k+'\n'+spec[k]).join('\n\n')}
+function buildPromptFull(){return 'Write my business Context Pack as one Markdown file named Context_Pack_'+fileSafe(bname())+'.md.\n\nUse ONLY the facts below. Never invent names, prices, years, clients, billing or overdue amounts; write [to confirm] where something is missing. Keep every "Suggestion – check" and "ESTIMATE" label exactly where it applies.\n\nSections, in this order, each as a ## heading:\n\n'+packSpec(PACK_SECTIONS)+'\n\nThen an appendix headed "## Appendix: source text" with the source text below, unchanged.\n\nWhen done, offer the file for download and ask me before saving it anywhere.\n\n# Facts\n'+factsBlock()+'\n\n# Source text\n'+sourcesBlock()}
+function partPrompt(list){return 'Write part of a small-business Context Pack in Markdown. Write ONLY these sections, each as a ## heading exactly as given, nothing before or after:\n\n'+packSpec(list)+'\n\nUse ONLY the facts and source text below. Never invent names, prices, years, clients, billing or overdue amounts; write [to confirm] where something is missing. Keep every "Suggestion – check" and "ESTIMATE" label.\n\n# Facts\n'+factsBlock()+'\n\n# Source text (for reference)\n'+sourcesBlock(90000)}
+function projectInstr(){const d=dom();const drive=(S.f.drive||'').trim();let t='Business: '+bname()+' ('+(d?d.l:'small business')+', '+(S.f.city||'[city]')+'). Owner: '+(S.f.name||'[owner]')+'. Focus: '+S.src.buildFor+'; goal: '+(S.f.g1||'[goal]')+'.\n'+
+ '- Read Context_Pack_FINAL.md (or the latest Context Pack) before every task.\n'+(drive?'- Read and save files in Google Drive folder "'+drive+'".\n':'')+
+ '- Draft only. I approve anything sent, posted, paid, priced or signed. Ask before any save, post, schedule or send.\n- Never invent facts, names, numbers or results. Use [to confirm].\n- Keep "Suggestion" and "ESTIMATE" labels.\n- No client personal data, PAN, Aadhaar, bank details or passwords.\n- Follow my professional rules: '+(S.f.rules||(d?d.rules:'')).slice(0,220)+'\n- In our first chat, read my website with web search'+(S.src.links.website?' ('+S.src.links.website+')':'')+'.';
+ return t.length>1190?t.slice(0,1187)+'…':t}
+let building=null;
+R.pack=()=>{const g=gates();const ok=g.every(x=>x.ok);const hits=privacyHits();lastHits=hits;
+ return '<div class="card"><h2>5 Build your Context Pack</h2><p class="lead">One file that tells Claude everything about your business, with your rules. You add it to a Claude Project so every chat starts from it.</p><h3>Before you build</h3><ul class="list">'+g.map(x=>'<li><span class="st '+(x.ok?'ok':'bad')+'">'+(x.ok?'Done':'To do')+'</span><button class="linkish" data-act="nav" data-sec="'+x.sec+'">'+esc(x.l)+'</button></li>').join('')+'</ul>'+
+ '<label class="chk" style="margin-top:12px"><input type="checkbox" data-s="privTick" data-rr'+(S.privTick?' checked':'')+'> I\'ve checked: no client personal data, PAN, Aadhaar, bank details or passwords are in my answers or files.</label>'+
+ (hits.length?'<div class="note red" style="margin-top:10px"><b>Private details found. Building and copying prompts are blocked until they are removed:</b>'+privacyList(hits)+'</div>':'')+'</div>'+
+ '<div class="card'+(ok&&!unlocked()?' go':'')+'"><h3>Build</h3>'+(MODE==='claude'?
+  '<p>Claude writes the pack in 3 parts here, then the file downloads. Keep this page open while it works.</p><div class="row"><button class="btn '+(ok&&!unlocked()?'next':'ink')+'" data-act="build"'+(ok&&!building?'':' disabled')+'>'+(building?'Building…':S.pack.built?'Build again':'Build my Context Pack')+'</button><button class="btn" data-act="copybuild"'+(ok?'':' disabled')+'>Copy build prompt instead</button></div><div id="buildProg"'+(building?'':' hidden')+' style="margin-top:12px"><p><b id="bpPart">Part 1 of 3</b> · <span id="bpTime">0 s</span></p><div class="prog2"><i id="bpBar" style="width:0%"></i></div><div class="live" id="bpLive" aria-live="polite">Thinking…</div></div>'
+  :'<p>Copy the build prompt into a new chat in your Claude Project (or any Claude chat). Claude writes the pack file; download it from that chat.</p><button class="btn '+(ok&&!unlocked()?'next':'ink')+'" data-act="copybuild"'+(ok?'':' disabled')+'>Copy build prompt</button>')+
+ (!ok?'<p class="muted">Finish the list above to build.</p>':'')+'</div>'+
+ (S.pack.built&&S.pack.text?'<div class="card"><h3>Your pack</h3><p class="muted">Built '+esc(S.pack.date)+'. '+S.pack.text.length.toLocaleString('en-IN')+' characters.</p><textarea class="mono big" readonly aria-label="Context Pack">'+esc(S.pack.text.slice(0,20000))+'</textarea><div class="row"><button class="btn ink" data-act="dlpack">Download</button><button class="btn" data-act="cppack">Copy</button></div></div>':'')+
+ (unlocked()?'<div class="card"><h3>Project instructions'+help('Paste these into your Claude Project\'s instructions box. Under 1,200 characters.')+'</h3><textarea class="mono" readonly style="min-height:220px" aria-label="Project instructions">'+esc(projectInstr())+'</textarea><p class="muted">'+projectInstr().length+' characters</p><div class="row"><button class="btn ink" data-act="cpinstr">Copy</button><button class="btn" data-act="dlinstr">Download</button><button class="btn" data-act="nav" data-sec="setup">Go to Set up</button></div></div>':'')};
+ACT.copybuild=()=>{if(!gates().every(x=>x.ok))return;if(copyPrompt(buildPromptFull(),WHERE_PROJECT+' Download the pack file it writes.')){if(!S.pack.copied){S.pack.copied=true;log('pack','Copied the Context Pack build prompt');}save();render()}};
+ACT.build=async()=>{if(!gates().every(x=>x.ok)||building||!SAMPLE)return;if(privacyBlock())return;const parts=[PACK_SECTIONS.slice(0,4),PACK_SECTIONS.slice(4,7),PACK_SECTIONS.slice(7)];const outs=[];const t0=Date.now();building=true;render();
+ const tick=setInterval(()=>{const e=$('#bpTime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);
+ try{for(let i=0;i<3;i++){const pe=$('#bpPart');if(pe)pe.textContent='Part '+(i+1)+' of 3';const bar=$('#bpBar');if(bar)bar.style.width=(i*33)+'%';const live=$('#bpLive');if(live)live.textContent='Thinking…';
+   const txt=await askClaude(partPrompt(parts[i]),t=>{const l=$('#bpLive');if(l){l.textContent=t.slice(-1500);l.scrollTop=l.scrollHeight}});outs.push(txt.trim())}
+  const bar=$('#bpBar');if(bar)bar.style.width='100%';
+  S.pack.text='# Context Pack: '+bname()+'\n_Built '+today()+' with Smart Business Diary. Labels: "Suggestion – check" = idea to confirm; "ESTIMATE" = not owner data._\n\n'+outs.join('\n\n')+'\n\n## Appendix: source text\n'+sourcesBlock();
+  S.pack.built=true;S.pack.date=nowStamp();save();log('pack','Context Pack built ('+S.pack.text.length+' characters)');building=null;clearInterval(tick);render();
+  download('Context_Pack_'+fileSafe(bname())+'.md',S.pack.text)}
+ catch(e){building=null;clearInterval(tick);render();if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){SAMPLE=null;setMode('paste')}openDlg('<h3>The build stopped</h3><p>Claude could not finish part '+(outs.length+1)+' of 3. You can try again, or copy the build prompt and run it in your Claude Project.</p>')}};
+ACT.dlpack=()=>download('Context_Pack_'+fileSafe(bname())+'.md',S.pack.text);
+ACT.cppack=()=>copyText(S.pack.text,'Add it to your Claude Project as a file named Context_Pack_FINAL.md, or paste it into a chat.');
+ACT.cpinstr=()=>copyText(projectInstr(),'Paste it into your Claude Project\'s instructions box.');
+ACT.dlinstr=()=>download('Project_instructions_'+fileSafe(bname())+'.md',projectInstr());
+// ---------- Shared prompt pieces ----------
+function pre(chrome){return(chrome?CHROME+'\n':'')+PREFIX+(chrome?' If you can\'t open the pack from here, use the facts in this prompt.':'')+driveLine()}
+function driveLine(){const f=S.setup.drive==='done'&&S.driveFolder;return f?'\nFiles: if Google Drive is connected, read inputs from "'+S.driveFolder+'/02_Business_Files" and save results to "'+S.driveFolder+'/03_Outputs". If it isn\'t connected, give me the files to download.':''}
+const ASKLINE='Ask me and wait for my "yes" before you save, post, schedule, send or change anything.';
+function shortFacts(){const d=dom();return['Business: '+bname()+' ('+(d?d.l:'small business')+'), '+(S.f.city||'[city]'),'Owner: '+(S.f.name||'[owner]')+(S.f.role?', '+S.f.role:''),'Offer: '+(S.f.services||'[to confirm]').replace(/\s+/g,' ').slice(0,500),'Audience: '+(S.f.clients||'[to confirm]').replace(/\s+/g,' ').slice(0,300),'Different because: '+(S.f.usp||'').replace(/\s+/g,' ').slice(0,300),'Goals (next '+months()+' months): '+[S.f.g1,S.f.g2,S.f.g3].filter(Boolean).join('; '),'Tone: '+(S.f.tone||'')+(S.f.avoid?'; avoid: '+S.f.avoid:''),'Professional rules: '+(S.f.rules||(d?d.rules:''))].map(x=>'- '+x).join('\n')}
+function prefsBlock(){const p=S.prefs;const pl=Object.keys(p.platforms).filter(k=>p.platforms[k]);return 'Posting preferences:\n- Platforms: '+(pl.join(', ')||'none chosen')+'\n- Usual days: '+p.days+'\n- Times: '+Object.entries(p.times).map(([k,v])=>k+' '+v).join('; ')+'\n- Languages: '+p.langs+'\n- Emoji: '+p.emoji+'\n- Hashtags: '+Object.entries(p.tags).map(([k,v])=>k+' '+v).join('; ')+'\n- Standard call to action: '+p.cta+(p.link?' · link: '+p.link+(p.live?' (link is live)':' (link NOT confirmed live: use "Follow" as the call to action until it loads)'):'')+'\n- "(Illustrative example.)" label: '+(p.illus?'on':'off')+'\n- Tools: Canva Pro '+(p.canva?'yes':'no')+', HyperFrames '+(p.hyper?'yes':'no')+', Claude Design as the fallback'}
+function lessonsBlock(){const a=S.lessons.filter(l=>l.on);return 'Lessons learned (all active, follow every one):\n'+a.map((l,i)=>(i+1)+'. '+l.text).join('\n')}
+function plagLine(){return S.plag.on?'A plagiarism checker ('+S.plag.which+') is connected: if it is available in this chat, also run its plagiarism / similarity check (not its AI-detection score) and report the score and matching sources.':'No plagiarism checker is connected; use exact-phrase searches only.'}
+
+// ---------- Section 6: Set up ----------
+const SETUP_KEYS=['project','audit','drive','prefs','plag'];
+const SETUP_TITLES={project:'Create your Project',audit:'Audit your Context Pack',drive:'Google Drive folder (optional)',prefs:'Posting preferences',plag:'Plagiarism checker (optional)'};
+function setupCard(k,i,body){const st=S.setup[k];const firstOpen=SETUP_KEYS.find(x=>!S.setup[x]);return '<div class="card'+(firstOpen===k?' go':'')+'" id="card_'+k+'"><div class="row" style="justify-content:space-between"><h3 style="margin:0">'+(i+1)+'. '+esc(SETUP_TITLES[k])+'</h3><span class="st '+(st==='done'?'ok':'')+'">'+(st==='done'?'Done':st==='skip'?'Skipped':'To do')+'</span></div>'+body+'<div class="row" style="margin-top:12px"><button class="btn ink" data-act="sdone" data-k="'+k+'">Mark done</button><button class="btn" data-act="sskip" data-k="'+k+'">Skip</button>'+(st?'<button class="btn" data-act="sreset" data-k="'+k+'">Mark not done</button>':'')+'</div></div>'}
+function auditPackPrompt(){return PREFIX+'\nAudit my Context Pack (the pack file in this Project) section by section.\n1. For each section, say what is strong, what is missing and what may be wrong. Check every fact against my own files; flag anything that looks invented.\n2. Give the pack a score out of 100 with a one-line reason per section.\n3. Ask me up to 8 short questions to fill the gaps. Wait for my answers.\n4. Then write Context_Pack_FINAL.md: the full pack with my answers added, every "Suggestion – check" and "ESTIMATE" label kept unless I confirmed it, and [to confirm] where I did not answer.\n5. Offer the file for download and tell me to replace the old pack in this Project with it. '+ASKLINE}
+function drivePrompt(){const n=bname()+' - Smart Business Diary';return PREFIX+'\nIf you have the Google Drive connector connected in this chat, use it to create a folder named "'+n+'" with these subfolders: 00_READ_ME, 01_Claude_Project_Setup, 02_Business_Files, 03_Outputs.\n- Save Context_Pack_FINAL.md and the Project instructions into 01_Claude_Project_Setup.\n- Put a short READ_ME into 00_READ_ME saying what each folder is for.\n- '+ASKLINE+'\nIf Google Drive isn\'t connected, tell me, and give me the folder list so I can create it by hand.'}
+R.setup=()=>{const p=S.prefs;const plats=Object.keys(p.platforms);
+ const prefsForm='<div class="grid" style="margin-top:10px"><div class="fld wide"><span class="lab">Platforms in use'+help('Where you post. Every post prompt uses this.')+'</span><div class="ticks">'+plats.map(k=>'<label><input type="checkbox" data-s="prefs.platforms.'+k+'"'+(p.platforms[k]?' checked':'')+'>'+esc(k)+'</label>').join('')+'</div></div>'+
+ '<div class="fld"><label class="lab" for="pdays">Usual posting days</label><input type="text" id="pdays" data-s="prefs.days" value="'+esc(p.days)+'"></div>'+
+ Object.keys(p.times).map(k=>'<div class="fld"><label class="lab" for="pt_'+k.replace(/\W/g,'')+'">Time: '+esc(k)+'</label><input type="text" id="pt_'+k.replace(/\W/g,'')+'" data-s="prefs.times.'+k+'" value="'+esc(p.times[k])+'"></div>').join('')+
+ '<div class="fld"><label class="lab" for="plang">Languages</label><input type="text" id="plang" data-s="prefs.langs" value="'+esc(p.langs)+'"></div>'+
+ '<div class="fld"><label class="lab" for="pemo">Emoji use</label><select id="pemo" data-s="prefs.emoji">'+['none','light','normal'].map(x=>'<option'+(p.emoji===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+ Object.keys(p.tags).map(k=>'<div class="fld"><label class="lab" for="ph_'+k+'">Hashtags: '+esc(k)+'</label><input type="text" id="ph_'+k+'" data-s="prefs.tags.'+k+'" value="'+esc(p.tags[k])+'"></div>').join('')+
+ '<div class="fld"><label class="lab" for="pcta">Standard call to action'+help('What you ask people to do, for example "Book a free 15-minute call".')+'</label><input type="text" id="pcta" data-s="prefs.cta" data-focus="prefs" value="'+esc(p.cta)+'"></div>'+
+ '<div class="fld"><label class="lab" for="plink">Link for the call to action</label><input type="url" id="plink" data-s="prefs.link" value="'+esc(p.link)+'" placeholder="https://"></div>'+
+ '<div class="fld wide"><div class="ticks"><label><input type="checkbox" data-s="prefs.live"'+(p.live?' checked':'')+'>The link is live (it loads)</label><label><input type="checkbox" data-s="prefs.illus"'+(p.illus?' checked':'')+'>Add "(Illustrative example.)" to made-up scenarios</label><label><input type="checkbox" data-s="prefs.canva"'+(p.canva?' checked':'')+'>I have Canva Pro</label><label><input type="checkbox" data-s="prefs.hyper"'+(p.hyper?' checked':'')+'>I have HyperFrames</label></div><p class="muted">Claude Design is the fallback for visuals when Canva or HyperFrames isn\'t available.</p></div></div>';
+ return '<div class="card"><h2>6 Set up</h2><p class="lead">Five short cards, in order. Each one is marked done in the rail.</p></div>'+
+ setupCard('project',0,'<ol><li>In Claude, open <b>Projects</b> and create a new project named "'+esc(bname())+' – Smart Business Diary".</li><li>Paste the Project instructions into the project\'s instructions box.</li><li>Add your Context Pack file to the project\'s files.</li><li>Start every task from a new chat inside this project.</li></ol><div class="row"><button class="btn" data-act="cpinstr">Copy Project instructions</button>'+(S.pack.built?'<button class="btn" data-act="dlpack">Download Context Pack</button>':'')+'</div>')+
+ setupCard('audit',1,'<p>Claude checks every section of your pack, scores it out of 100, asks up to 8 questions and gives you Context_Pack_FINAL.md to replace the old pack.</p><button class="btn ink" data-act="cpauditpack">Copy audit prompt</button>')+
+ setupCard('drive',2,'<p>If you have the Google Drive connector connected in your Project, this prompt creates a tidy folder and saves your pack there. If you don\'t, skip this card.</p><button class="btn" data-act="cpdrive">Copy Drive prompt</button><div class="fld" style="margin-top:10px"><label class="lab" for="dfold">Folder name (stored when you mark done)</label><input type="text" id="dfold" data-s="driveFolder" value="'+esc(S.driveFolder||bname()+' - Smart Business Diary')+'"></div>')+
+ setupCard('prefs',3,'<p>Used in every prompt in section 8.</p>'+prefsForm)+
+ setupCard('plag',4,'<p><b>Why:</b> copied or generic text makes a business less likely to be quoted by search and AI answer engines. A checker gives a score and the matching sources. Use its plagiarism / similarity check, not its "AI detection" score: Claude-written text is often flagged as AI, and that doesn\'t mean it\'s copied.</p><p><b>Cost:</b> these are paid services with small trials. A small business only needs a trial or the smallest monthly plan (one post of about 150 words is roughly 300 Winston AI credits for a plagiarism check). Check on the provider\'s pricing page which plan includes plagiarism checking before buying.</p><ol><li>Create an account at gowinston.ai (Winston AI) or copyleaks.com (Copyleaks) and choose a plan that includes plagiarism checking.</li><li>In Claude: Customize › Connectors › Add custom connector.</li><li>Paste the server address: Winston AI <code>https://api.gowinston.ai/mcp/v1</code>, or Copyleaks <code>https://extensions.copyleaks.com/mcp</code>.</li><li>Name it, keep the sign-in settings Claude detects, click Add.</li><li>Click Connect and sign in with that service\'s account.</li><li>In a chat, turn it on from the + menu. Test: "Run a plagiarism check on this text and list any matching sources."</li></ol><p class="note">These are custom connectors, not in Claude\'s verified directory. Send them only your own posts and pages, never client data. Free Claude accounts can add only one custom connector.</p><div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" data-s="plag.on" data-rr'+(S.plag.on?' checked':'')+'>I\'ve connected a plagiarism checker:</label><label class="sr" for="plw">Which checker</label><select id="plw" data-s="plag.which" style="max-width:200px"><option'+(S.plag.which==='Winston AI'?' selected':'')+'>Winston AI</option><option'+(S.plag.which==='Copyleaks'?' selected':'')+'>Copyleaks</option></select></div>')};
+ACT.sdone=a=>{const k=a.dataset.k;S.setup[k]='done';if(k==='drive'){S.driveFolder=(S.driveFolder||bname()+' - Smart Business Diary').trim()}log('setup','Set up: '+SETUP_TITLES[k]+' done'+(k==='drive'?' (folder "'+S.driveFolder+'")':''));save();render()};
+ACT.sskip=a=>{S.setup[a.dataset.k]='skip';log('setup','Set up: '+SETUP_TITLES[a.dataset.k]+' skipped');save();render()};
+ACT.sreset=a=>{delete S.setup[a.dataset.k];save();render()};
+ACT.cpauditpack=()=>copyPrompt(auditPackPrompt(),WHERE_PROJECT+' Then replace the old pack with Context_Pack_FINAL.md.');
+ACT.cpdrive=()=>copyPrompt(drivePrompt(),WHERE_PROJECT);
+// ---------- Section 7: Build your presence ----------
+const platformsWithLinks=()=>PLATFORMS.filter(p=>(S.src.links[p.k]||'').trim());
+const auditedCount=()=>PLATFORMS.filter(p=>S.audits[p.k]&&S.audits[p.k].base).length;
+const A=k=>S.audits[k]||(S.audits[k]={items:[],hist:[]});
+const TIER={1:'Tier 1 · quick wins',2:'Tier 2 · structural',3:'Tier 3 · long-term'};
+const LIMITS='Field limits to respect: Instagram bio 150 characters; LinkedIn headline 220 characters; LinkedIn About 2,600 characters; website title about 60 characters and meta description about 155 characters; for any other field, use the limit shown on the page and say if you are unsure.';
+const isCode=it=>it.platform==='website'&&/json-?ld|robots\.txt|llms\.txt|sitemap|schema markup|theme file|source code|<head>|structured data/i.test((it.part||'')+' '+(it.fix||''));
+function checklistText(k){return PILLARS.map(p=>p+':\n'+CHECKS[k][p].map((c,i)=>'  '+(i+1)+'. '+c).join('\n')).join('\n')}
+function platLabel(k){return k==='cross'?'Cross-platform':(PLATFORMS.find(p=>p.k===k)||{}).l||k}
+function auditPrompt(k){const pl=PLATFORMS.find(p=>p.k===k);const L=S.src.links;const comp=['c1','c2','c3'].map(c=>L[c]).filter(Boolean);
+ return pre(true)+'\n\nAudit my '+pl.l+': '+L[k]+'\nRead only, change nothing. Do not log in, click Follow/Connect/Message/Like, or edit anything. Stop at any password, OTP, CAPTCHA or payment screen and mark that check [Not Accessible].\n\nAbout my business (from my Context Pack):\n'+shortFacts()+'\n- Target audience and geography: '+(S.f.clients||'[to confirm]').replace(/\s+/g,' ').slice(0,200)+' · '+(S.f.city||'[city]')+'\n\nCompetitor links: '+(comp.length?comp.join(' | ')+' (compare briefly; never invent other competitors)':'none given (do not invent competitors)')+'\n'+
+ (k==='website'?'\nFor the website, also open /robots.txt and /sitemap.xml, and read the page source of the home page and one service page for JSON-LD (Organization or LocalBusiness, areaServed, sameAs).\n':'')+
+ '\nChecklist: answer every check yes or no. The score for each pillar is checks passed / total, so audits can be compared later.\n'+checklistText(k)+
+ '\n\nOriginality: pick 5–8 distinctive sentences from the '+pl.l+' and search each in quotes on the web. Report any match with its link. '+plagLine()+
+ '\n\nLabel every finding [Observed] (seen on the page or in a search), [Inferred] (deduced from page structure) or [Not Accessible] (behind a login, or blocked). Never make up traffic, domain authority, follower counts or speed scores. Page speed can only be [Inferred].\n\nEnd your reply with exactly these two blocks:\n\nSCORECARD\nSEO | passed/total\nAEO | passed/total\nGEO | passed/total\nEntity consistency | passed/total\nConversion | passed/total\nOriginality | passed/total\n\nROADMAP\n[{"id":"'+pl.pre+'1","platform":"'+k+'","pillar":"SEO","tier":1,"part":"Home page title","fix":"what to change","check":"how to verify it"}]\n(One object per failed check. Ids '+pl.pre+'1, '+pl.pre+'2 and so on. tier 1 = quick win, 2 = structural, 3 = long-term.)'}
+function fixPrompt(k,items){return pre(false)+'\n\nWrite the exact new text for these approved fixes to my '+platLabel(k)+'.\nRules: use facts only from my Context Pack; write [to confirm] for anything you don\'t know; follow my professional rules ('+(S.f.rules||'').replace(/\s+/g,' ').slice(0,300)+'); new wording only, no lines copied from other sites. '+LIMITS+'\n\nItems:\n'+items.map(it=>it.id+' | '+it.part+' | '+it.fix).join('\n')+'\n\nReturn ONLY JSON, no other text: [{"id":"'+(items[0]?items[0].id:'W1')+'","text":"the exact text"}]'}
+function applyPrompt(k,items){return pre(true)+'\n\nApply these approved changes to my '+platLabel(k)+': '+(S.src.links[k]||'')+'\n\n'+items.map(it=>it.id+' · '+it.part+'\nNew text:\n'+it.text).join('\n\n')+'\n\nRules:\n- Before each save, show me the change and wait for my "yes".\n- Never post, delete, message, connect, follow, buy or accept anything.\n- Change nothing that isn\'t on this list.\n- If the text doesn\'t fit a field\'s limit, report it instead of cutting it.\n- Stop at any password, OTP, CAPTCHA or payment screen and tell me.\n'+(k==='instagram'?'- Instagram bio edits may need my phone: if so, tell me exactly what to paste and mark it SKIPPED.\n':'')+'\nEnd with a CHANGE LOG, one line per item:\nCHANGE LOG\n'+items.map(it=>it.id+' | DONE or SKIPPED or FAILED | note').join('\n')}
+function devPack(items){return 'Developer pack for '+bname()+' website ('+(S.src.links.website||'')+')\nClaude in Chrome never edits site code. Give this to whoever manages the site, or paste it in the site settings yourself.\n\n'+items.map(it=>'## '+it.id+' · '+it.part+'\nWhat: '+it.fix+'\nWhere it goes: '+(/json-?ld|schema|structured/i.test(it.part+it.fix)?'inside <head> of every page, as <script type="application/ld+json">':/robots/i.test(it.part+it.fix)?'the file /robots.txt at the site root':/llms/i.test(it.part+it.fix)?'the file /llms.txt at the site root':/sitemap/i.test(it.part+it.fix)?'/sitemap.xml at the site root, then submit it in Google Search Console':'the theme or template file named above')+'\nCode:\n'+(it.text||'[write the exact code first]')+'\nHow to verify: '+it.check).join('\n\n')+'\n\nWhen done, tell me "DONE" with the item ids so I can re-check them.'}
+function reauditPrompt(k){const done=A(k).items.filter(i=>i.st==='done');return pre(true)+'\n\nRe-audit my '+platLabel(k)+': '+(S.src.links[k]||'')+'\nRead only, change nothing.\n\n1. Check each changed item against its check, and return a VERIFY REPORT, one line per item:\nVERIFY REPORT\n'+(done.length?done.map(i=>i.id+' | PASS or FAIL | what the page shows   (check: '+i.check+')').join('\n'):'(no items marked done yet)')+'\n\n2. Then re-run the same checklist and return a new SCORECARD (same format as before):\n'+checklistText(k)+'\n\nSCORECARD\nSEO | passed/total\nAEO | passed/total\nGEO | passed/total\nEntity consistency | passed/total\nConversion | passed/total\nOriginality | passed/total\n\nLabel findings [Observed], [Inferred] or [Not Accessible]. Never make up traffic, authority, follower counts or speed scores.'}
+function crossPrompt(){const done=PLATFORMS.filter(p=>S.audits[p.k]&&S.audits[p.k].base);return pre(true)+'\n\nCross-platform check. Open these pages, read only, change nothing:\n'+done.map(p=>'- '+p.l+': '+S.src.links[p.k]).join('\n')+'\n\nCompare across them: business name, positioning line, offer, location and links (does each profile link to the others and to the website?). Facts must match my Context Pack:\n'+shortFacts()+'\n\nLabel findings [Observed], [Inferred] or [Not Accessible].\nEnd with:\nROADMAP\n[{"id":"X1","platform":"linkedin","pillar":"Entity consistency","tier":1,"part":"…","fix":"…","check":"…"}]'}
+
+R.presence=()=>{const pls=platformsWithLinks();if(!pls.length)return '<div class="card"><h2>7 Build your presence</h2><p>Add at least one link (website, LinkedIn, Instagram or Facebook) in section 0 to audit it here.</p><button class="btn ink" data-act="nav" data-sec="start">Add links</button></div>';
+ if(S.ptab!=='cross'&&!pls.some(p=>p.k===S.ptab))S.ptab=pls[0].k;const crossOn=auditedCount()>=2;if(S.ptab==='cross'&&!crossOn)S.ptab=pls[0].k;
+ const tabs='<div class="tabs" role="tablist">'+pls.map(p=>'<button class="btn sm" role="tab" aria-selected="'+(S.ptab===p.k)+'" data-act="ptab" data-k="'+p.k+'">'+p.l+(S.audits[p.k]&&S.audits[p.k].base?' ✓':'')+'</button>').join('')+'<button class="btn sm" role="tab" aria-selected="'+(S.ptab==='cross')+'" data-act="ptab" data-k="cross"'+(crossOn?'':' disabled title="Audit 2 or more platforms first"')+'>Cross-platform check</button></div>';
+ return '<div class="card"><h2>7 Build your presence</h2><p class="lead">Audit → approve → fix → re-audit, one platform at a time. Every score comes from a fixed checklist, so before and after are comparable. '+PILLARS.slice(0,3).map(p=>PILLAR_HELP[p]).join(' ')+'</p>'+tabs+'</div>'+(S.ptab==='cross'?crossTab():platTab(S.ptab))};
+function scoreBars(a){if(!a.base)return '';const pct=x=>x&&x[1]?Math.round(100*x[0]/x[1]):0;
+ return '<div class="card"><h3>Scores</h3><p class="muted">Before: '+esc(a.base.date)+(a.after?' · After: '+esc(a.after.date):' · Re-audit to see "after"')+'</p><div class="bars">'+PILLARS.map(p=>{const b=a.base.scores[p],f=a.after&&a.after.scores[p];return '<div class="bar2"><span>'+esc(p)+help(PILLAR_HELP[p])+'</span><span class="t" role="img" aria-label="'+esc(p)+' before '+pct(b)+'%'+(f?', after '+pct(f)+'%':'')+'"><i class="b" style="width:'+pct(b)+'%"></i>'+(f?'<i class="a" style="width:'+pct(f)+'%"></i>':'')+'</span><span>'+(b?pct(b)+'%':'–')+(f?' → <b>'+pct(f)+'%</b>':'')+'</span></div>'}).join('')+'</div><p class="muted" style="margin:8px 0 0">Grey bar = before, dark bar = after.</p></div>'}
+function itemHTML(k,it){const appr=it.st!=='new';const locked=it.st==='done'||it.st==='verified';const stl={new:'Found',approved:'Approved',done:'Awaiting check',verified:'Verified',skipped:'Skipped'}[it.st]||it.st;
+ return '<li class="item"><div class="hd"><label class="chk" style="border:0;padding:0"><input type="checkbox" data-ch="appr" data-k="'+k+'" data-id="'+esc(it.id)+'"'+(appr?' checked':'')+(locked?' disabled':'')+'><b>'+esc(it.id)+'</b></label><span class="st'+(it.st==='verified'?' ok':'')+'">'+esc(stl)+'</span><span class="muted">'+esc(it.pillar)+' · '+esc(it.part)+(isCode(it)?' · code':'')+'</span></div><div>'+esc(it.fix)+'</div><div class="muted">Check: '+esc(it.check)+(it.note?' · Note: '+esc(it.note):'')+'</div>'+
+ (appr&&it.st!=='verified'?'<label class="fld"><span class="lab">Exact text <span class="muted" data-cc="'+esc(k+'|'+it.id)+'">'+(it.text||'').length+' characters</span></span><textarea data-itxt="'+esc(k+'|'+it.id)+'" placeholder="Write or paste the exact new text">'+esc(it.text||'')+'</textarea></label>'+(true?'<div class="row"><button class="btn sm" data-act="writefix" data-k="'+k+'" data-id="'+esc(it.id)+'">★ Write exact text</button></div>':''):'')+'</li>'}
+function itemsBlock(k){const a=A(k);if(!a.items.length)return '';const byT=[1,2,3].map(t=>a.items.filter(i=>(+i.tier||1)===t));
+ return '<div class="card"><h3>Roadmap items</h3><p class="lead">Tick the items you approve. Only ticked items move on.</p>'+byT.map((l,i)=>l.length?'<h3>'+TIER[i+1]+'</h3><ul class="list">'+l.map(it=>itemHTML(k,it)).join('')+'</ul>':'').join('')+'</div>'}
+function platTab(k){const a=A(k);const appr=a.items.filter(i=>i.st==='approved');const noText=appr.filter(i=>!(i.text||'').trim());const ready=appr.filter(i=>(i.text||'').trim());const br=ready.filter(i=>!isCode(i)),code=appr.filter(isCode);const done=a.items.filter(i=>i.st==='done');
+ return '<div class="card"><h3>'+platLabel(k)+' checklist</h3><details><summary>See the '+PILLARS.reduce((n,p)=>n+CHECKS[k][p].length,0)+' fixed checks</summary>'+PILLARS.map(p=>'<p><b>'+esc(p)+'</b> '+help(PILLAR_HELP[p])+'</p><ul>'+CHECKS[k][p].map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>').join('')+'</details></div>'+
+ '<div class="card'+(!a.base?' go':'')+'"><h3>1. Audit</h3><p>Copy this prompt into Claude in Chrome (if you have it installed). It reads your '+platLabel(k)+' only, scores the checklist and ends with a SCORECARD and a ROADMAP.</p><button class="btn '+(!a.base?'next':'ink')+'" data-act="cpaudit" data-k="'+k+'">Copy audit prompt</button></div>'+
+ '<div class="card"><h3>Paste a result</h3><p class="muted">Paste any reply here: SCORECARD + ROADMAP, the JSON fixes, a CHANGE LOG or a VERIFY REPORT. The app recognises it.</p><label class="sr" for="pp_'+k+'">Paste result</label><textarea id="pp_'+k+'" class="mono big" placeholder="Paste Claude\'s reply"></textarea><div class="row"><button class="btn ink" data-act="readres" data-k="'+k+'">Read pasted result</button></div><p class="muted" id="pmsg_'+k+'" aria-live="polite"></p></div>'+
+ scoreBars(a)+itemsBlock(k)+
+ (appr.length?'<div class="card"><h3>2. Write the fixes</h3><p>'+appr.length+' approved, '+noText.length+' still need exact text.</p>'+(noText.length?'<button class="btn ink" data-act="cpfix" data-k="'+k+'">Copy fix prompt for '+noText.length+' item'+(noText.length>1?'s':'')+'</button>':'<p class="muted">All approved items have text.</p>')+'</div>':'')+
+ (ready.length||code.length?'<div class="card"><h3>3. Apply</h3>'+(br.length?'<p>Pages you can edit in the browser: copy the apply prompt into Claude in Chrome. It shows each change and waits for your "yes".</p><button class="btn ink" data-act="cpapply" data-k="'+k+'">Copy apply prompt ('+br.length+')</button>':'')+(code.length?'<p style="margin-top:12px">Code items (JSON-LD, robots.txt, llms.txt, theme files) go to whoever manages your site. Claude in Chrome never edits site code.</p><button class="btn" data-act="cpdev" data-k="'+k+'">Copy Developer pack ('+code.length+')</button>':'')+'<p class="muted">Then paste the CHANGE LOG above.</p></div>':'')+
+ (done.length||a.base?'<div class="card"><h3>4. Re-audit</h3><p>'+(done.length?done.length+' item'+(done.length>1?'s':'')+' awaiting check. ':'')+'Claude in Chrome checks each done item, then re-runs the checklist for a new SCORECARD. Paste the VERIFY REPORT and SCORECARD above.</p><button class="btn ink" data-act="cpreaudit" data-k="'+k+'">Copy re-audit prompt</button></div>':'')}
+function crossTab(){const a=A('cross');return '<div class="card"><h3>Cross-platform check</h3><p>Compares name, positioning, offer, location and links across the platforms you audited, and returns ROADMAP items.</p><button class="btn ink" data-act="cpcross">Copy cross-platform prompt</button></div><div class="card"><h3>Paste a result</h3><label class="sr" for="pp_cross">Paste result</label><textarea id="pp_cross" class="mono big"></textarea><div class="row"><button class="btn ink" data-act="readres" data-k="cross">Read pasted result</button></div><p class="muted" id="pmsg_cross"></p></div>'+itemsBlock('cross')+(a.items.some(i=>i.st==='approved')?'<div class="card"><button class="btn ink" data-act="cpfix" data-k="cross">Copy fix prompt</button></div>':'')}
+ACT.ptab=a=>{S.ptab=a.dataset.k;save();render()};
+ACT.cpaudit=a=>copyPrompt(auditPrompt(a.dataset.k),WHERE_CHROME+' Then paste its SCORECARD and ROADMAP back here.');
+ACT.cpfix=a=>{const k=a.dataset.k;const items=A(k).items.filter(i=>i.st==='approved'&&!(i.text||'').trim());copyPrompt(fixPrompt(k,items.length?items:A(k).items.filter(i=>i.st==='approved')),WHERE_PROJECT+' Then paste the JSON it returns here.')};
+ACT.cpapply=a=>{const k=a.dataset.k;const items=A(k).items.filter(i=>i.st==='approved'&&(i.text||'').trim()&&!isCode(i));copyPrompt(applyPrompt(k,items),WHERE_CHROME+' Then paste its CHANGE LOG here.')};
+ACT.cpdev=a=>{const items=A(a.dataset.k).items.filter(i=>i.st==='approved'&&isCode(i));copyText(devPack(items),'Send it to whoever manages your website.')};
+ACT.cpreaudit=a=>copyPrompt(reauditPrompt(a.dataset.k),WHERE_CHROME+' Then paste the VERIFY REPORT and SCORECARD here.');
+ACT.cpcross=()=>copyPrompt(crossPrompt(),WHERE_CHROME+' Then paste the ROADMAP here.');
+ACT.writefix=a=>{const k=a.dataset.k;const it=A(k).items.find(i=>i.id===a.dataset.id);runAI({title:'Write exact text: '+it.id,prompt:fixPrompt(k,[it]).replace(PREFIX,'You are helping a small business. Use only these facts:\n'+shortFacts()),apply:t=>{const arr=pickJSON(t,'[');const x=Array.isArray(arr)&&arr.find(o=>o&&o.text);it.text=x?String(x.text):t.trim();save();render()}})};
+CH.appr=t=>{const it=A(t.dataset.k).items.find(i=>i.id===t.dataset.id);if(!it)return;if(t.checked&&it.st==='new')it.st='approved';else if(!t.checked&&(it.st==='approved'||it.st==='skipped'))it.st='new';save();render()};
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.itxt)return;const[k,id]=t.dataset.itxt.split('|');const it=A(k).items.find(i=>i.id===id);if(it){it.text=t.value;save();const c=document.querySelector('[data-cc="'+CSS.escape(t.dataset.itxt)+'"]');if(c)c.textContent=t.value.length+' characters'}});
+function parseScorecard(t){const i=t.search(/SCORECARD/i);if(i<0)return null;const sc={};for(const line of t.slice(i).split(/\r?\n/)){const m=line.match(/^\s*\|?\s*\**\s*(SEO|AEO|GEO|Entity consistency|Conversion|Originality)\s*\**\s*\|\s*(\d+)\s*\/\s*(\d+)/i);if(m){const p=PILLARS.find(x=>x.toLowerCase()===m[1].toLowerCase());sc[p]=[+m[2],+m[3]]}}return Object.keys(sc).length?sc:null}
+function readPresence(k,t){const a=A(k);const msgs=[];
+ const sc=parseScorecard(t);if(sc&&k!=='cross'){if(!a.base){a.base={date:today(),scores:sc};msgs.push('Baseline scores saved.')}else{a.after={date:today(),scores:sc};msgs.push('New scores saved as "after".')}a.hist.push({date:today(),scores:sc});const tot=Object.values(sc).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);log('audit',platLabel(k)+' audit '+(a.hist.length>1?'re-run':'baseline')+': '+tot[0]+'/'+tot[1]+' checks passed ('+Math.round(100*tot[0]/Math.max(tot[1],1))+'%)',k)}
+ const ri=t.search(/ROADMAP/i);if(ri>=0){const arr=pickJSON(t.slice(ri),'[');if(Array.isArray(arr)){let n=0;for(const o of arr){if(!o||!o.id||!o.fix)continue;const id=String(o.id).trim();const ex=a.items.find(i=>i.id===id);const base={platform:String(o.platform||k),pillar:String(o.pillar||''),tier:Math.min(3,Math.max(1,parseInt(o.tier)||1)),part:String(o.part||''),fix:String(o.fix),check:String(o.check||'')};if(ex)Object.assign(ex,base);else{a.items.push(Object.assign({id,st:'new',text:''},base));n++}}msgs.push(n+' roadmap item'+(n===1?'':'s')+' added.');log('audit',platLabel(k)+': '+n+' roadmap items found',k)}else msgs.push('The ROADMAP JSON could not be read.')}
+ else{const arr=pickJSON(t,'[');if(Array.isArray(arr)&&arr.some(o=>o&&o.id&&o.text!=null)){let n=0;for(const o of arr){const it=a.items.find(i=>i.id===String(o.id));if(it&&o.text!=null){it.text=String(o.text);n++}}msgs.push(n+' fix text'+(n===1?'':'s')+' added. Edit them below.')}}
+ let ln=0;for(const line of t.split(/\r?\n/)){const m=line.match(/^\s*\|?\s*([A-Za-z]{1,3}\d+)\s*\|\s*(DONE|SKIPPED|FAILED|PASS|FAIL)\s*(?:\|\s*(.*?))?\s*\|?\s*$/i);if(!m)continue;const it=a.items.find(i=>i.id.toLowerCase()===m[1].toLowerCase());if(!it)continue;const s=m[2].toUpperCase();it.note=(m[3]||'').slice(0,300);ln++;
+  if(s==='DONE'){it.st='done';log('apply',it.id+' applied: '+it.part,k)}else if(s==='FAILED'||s==='FAIL'){it.st='approved';log(s==='FAIL'?'verify':'apply',it.id+(s==='FAIL'?' failed the check':' failed to apply')+', back to approved'+(it.note?': '+it.note:''),k)}else if(s==='PASS'){it.st='verified';log('verify',it.id+' verified: '+it.part,k)}else if(s==='SKIPPED'){it.st='approved';log('apply',it.id+' skipped',k)}}
+ if(ln)msgs.push(ln+' status line'+(ln>1?'s':'')+' read.');
+ save();render();const m=$('#pmsg_'+k);const out=msgs.join(' ')||'Nothing recognised. Paste the full reply, including SCORECARD, ROADMAP, CHANGE LOG or VERIFY REPORT.';if(m)m.textContent=out;toast(out)}
+ACT.readres=a=>{const k=a.dataset.k;const t=$('#pp_'+k).value;if(!t.trim()){toast('Paste a result first.');return}readPresence(k,t)};
+// ---------- Section 8: Run your presence ----------
+const ORDER=['planned','created','checked','scheduled','posted'];
+const advance=(p,st)=>{if(ORDER.indexOf(st)>ORDER.indexOf(p.status))p.status=st};
+function fmtRow(r){return '- '+r.item+': shape '+r.shape+'; size '+r.size+' px; length '+r.len+'; file '+r.file+'; text '+r.text+(r.note?'; note: '+r.note:'')}
+function rowsFor(posts){const ids=new Set();for(const p of posts){const pl=(p.platform||'').toLowerCase(),pc=((p.placement||'')+' '+(p.format||'')).toLowerCase();const video=/video|reel|story|short/.test(pc);const visual=video||/image|photo|carousel|graphic|post|feed/.test(pc)||true;
+  if(/youtube|short/.test(pl+pc))ids.add('f11');
+  if(/linkedin/.test(pl)){if(/carousel|document|pdf/.test(pc))ids.add('f8');if(video)ids.add('f10');else ids.add('f9')}
+  if(/instagram|facebook|meta/.test(pl)){if(/carousel/.test(pc))ids.add('f6');if(video){ids.add('f2');ids.add('f3');ids.add('f4');ids.add('f5')}else if(visual){ids.add('f1');ids.add('f3');ids.add('f4')}if(/instagram/.test(pl))ids.add('f7')}
+  if(video){ids.add('f4');ids.add('f5')}}
+ return S.fmt.filter(r=>ids.has(r.id))}
+function postLine(p){return p.id+' | '+p.date+' | '+p.time+' | '+p.platform+' | '+p.placement+' | '+p.format+' | '+p.topic}
+function planPrompt(){const d=dom();return pre(false)+'\n\nMake a 4-week content calendar as a spreadsheet'+(S.driveFolder&&S.setup.drive==='done'?' (save it in 03_Outputs of my Drive folder)':' (offer it as a download)')+'.\nColumns: date, time, platform, placement, format, pillar, topic, hook, caption brief, call to action, asset file names, status.\n- Content pillars come from my Context Pack and goals: '+[S.f.g1,S.f.g2,S.f.g3].filter(Boolean).join('; ')+'.\n- Time posts to '+(d?d.timed.toLowerCase():'my busy seasons')+(S.f.busy?' and my busy/quiet months ('+S.f.busy+')':'')+'.\n- Start next Monday. Use my usual days and times.\n\n'+prefsBlock()+'\n\n'+lessonsBlock()+'\n\n'+ASKLINE+'\n\nEnd with a CALENDAR block, one line per post, in exactly this format:\nCALENDAR\nP1 | YYYY-MM-DD | 7:00 PM | Instagram | Reel | video | topic\nP2 | YYYY-MM-DD | 9:30 AM | LinkedIn | Feed | carousel | topic'}
+function createPrompt(posts,idea){const rows=rowsFor(posts.length?posts:[{platform:'Instagram Facebook LinkedIn',placement:'feed reel story',format:'video image'}]);const p=S.prefs;
+ return pre(false)+'\n\nCreate '+(idea?'several platform versions of one idea (repurpose)':'the content for '+(posts.length===1?'this post':'these posts'))+'.\n'+(idea?'Idea: '+idea+'\nPlatforms and placements: '+posts.map(x=>x.platform+' '+x.placement).join(', ')+'\n':'Posts:\n'+posts.map(postLine).join('\n')+'\n')+
+ '\nBrief for each post: goal (from my goals: '+[S.f.g1,S.f.g2,S.f.g3].filter(Boolean).join('; ')+'), audience ('+(S.f.clients||'[to confirm]').replace(/\s+/g,' ').slice(0,160)+'), content pillar, hook, call to action ('+p.cta+'), and proof only from my Context Pack.\n\nHard format rules (from my format table, checked '+S.fmtDate+'):\n'+rows.map(fmtRow).join('\n')+
+ '\n- Always make both versions of every image or video: 4:5 (1080 × 1350) for the feed and 9:16 (1080 × 1920) for Reels and Stories.\n- Make one cut of about 30 seconds (never more than 30 seconds) that works for Stories and every other placement, with the call to action inside the last 3 seconds.\n- Write a separate caption for each platform.\n\n'+prefsBlock()+'\n\n'+lessonsBlock()+
+ '\n\nTools:\n- '+(p.canva?'Make the visuals in Canva (if the Canva connector is connected in this chat). If Canva runs out of AI credits, use Claude Design instead and tell me.':'Make the visuals with Claude Design (or with Canva, if you have it connected).')+'\n- '+(p.hyper?'Make videos with HyperFrames (if it is connected in this chat); if it isn\'t, tell me and use Claude Design.':'For video, use the video tools you have in this chat (HyperFrames if connected, otherwise Claude Design) and tell me which you used.')+
+ '\n\nOriginality: new text from my Context Pack only, no lines copied from other sites, at least one specific fact per post'+(p.illus?', and "(Illustrative example.)" on any made-up scenario':'')+'.\nFile names: <date>_<platform>_<placement>_<topic>, saved to 03_Outputs'+(S.driveFolder&&S.setup.drive==='done'?' in my Drive folder "'+S.driveFolder+'"':'')+'.\n'+ASKLINE+
+ '\n\nSelf-check before finishing: check every file and caption against the rules above (size, shape, length, file type, caption length, hashtags, link, labels) and fix any mismatch. Then return:\nCREATE LOG\n'+(posts.length?posts.map(x=>x.id+' | files | PASS or FIXED | note').join('\n'):'P1 | files | PASS or FIXED | note')}
+function qaPrompt(posts){return pre(false)+'\n\nQuality check these posts before scheduling. Re-check every file and caption against the format rules:\n'+rowsFor(posts).map(fmtRow).join('\n')+'\nCheck: dimensions, duration (Stories at most 30 seconds), file type, caption length, hashtags (LinkedIn none; Instagram and Facebook about 5, Instagram at most 5), every link loads, "(Illustrative example.)" label where needed.\nOriginality: search 2–3 key lines of each caption in quotes on the web and report any match. '+plagLine()+'\n\nPosts:\n'+posts.map(postLine).join('\n')+'\n\n'+lessonsBlock()+'\n\nReturn:\nQA REPORT\n'+posts.map(x=>x.id+' | PASS or FIX | details').join('\n')}
+function fixPostPrompt(p){return pre(false)+'\n\nFix post '+p.id+' ('+p.platform+' '+p.placement+', '+p.topic+'). The quality check said: '+(p.qaNote||'')+'\nFix only that, keep everything else, re-check against these rules:\n'+rowsFor([p]).map(fmtRow).join('\n')+'\n\n'+lessonsBlock()+'\n\nReturn:\nQA REPORT\n'+p.id+' | PASS or FIX | details'}
+function schedulePrompt(posts){return pre(true)+'\n\nSchedule these posts that passed the quality check. Never publish immediately unless I say so. Never edit other scheduled posts.\n\n'+posts.map(x=>postLine(x)+(x.files?' | files: '+x.files:'')).join('\n')+
+ '\n\nHow:\n- LinkedIn: open the post composer, attach the file (carousels as a PDF document post), paste the LinkedIn caption, click the clock icon, set the date and time, then confirm.\n- Facebook and Instagram: in Meta Business Suite use Create post (or Create reel for Reels; for a Story, set sharing to Public where chosen) at the planned times.\n- Uploads: the Meta Business Suite file picker may need a workaround; if an upload fails, ask me to attach the file myself.\n- Stop and hand over to me for: Instagram bio edits on the phone, Meta permission and upload prompts, and any change to an already-scheduled post (I must say "yes").\n- Before each Schedule click, show me the filled-in post and wait for my "yes".\n\n'+lessonsBlock()+'\n\nEnd with:\nSCHEDULE LOG\n'+posts.map(x=>x.id+' | SCHEDULED or SKIPPED or FAILED | '+x.platform+' | '+x.date+' '+x.time+' | first line').join('\n')}
+function livePrompt(posts){return pre(true)+'\n\nRead only, change nothing. Check which of these scheduled posts have gone live on my pages:\n'+posts.map(postLine).join('\n')+'\nReturn:\nLIVE CHECK\n'+posts.map(x=>x.id+' | POSTED or NOT FOUND | link or note').join('\n')}
+function reviewPrompt(){const L=S.src.links;return pre(true)+'\n\nWeekly review. Read only, change nothing. Open my pages ('+['linkedin','instagram','facebook'].filter(k=>L[k]).map(k=>L[k]).join(', ')+') and look at the last 7 days of posts.\n- For each post: likes, comments, and reach if visible; mark anything you can\'t see [Not Accessible]. Never guess numbers.\n- List comments that need a reply, with a draft reply for each. Drafts only: never send anything.\n- Suggest 3 changes for next week, based on what worked.\nReturn one block that starts with the line REVIEW.'}
+
+const createSet=()=>{const m=S.createSel;if(m==='one')return S.posts.filter(p=>p.id===S.createIds[0]);if(m==='week'){const w=+S.createIds[0]||1;return S.posts.filter(p=>weekOf(p)===w)}return S.posts.filter(p=>S.createIds.includes(p.id))};
+function weekOf(p){const ds=S.posts.map(x=>Date.parse(x.date)).filter(x=>!isNaN(x));if(!ds.length)return 1;const t=Date.parse(p.date);if(isNaN(t))return 1;return Math.floor((t-Math.min(...ds))/(7*864e5))+1}
+R.run=()=>{const ps=S.posts;const statusCount=ORDER.map(s=>s+': '+ps.filter(p=>p.status===s).length).join(' · ');
+ const fmt='<div class="card"><h3>Format table'+help('Rules for posting directly on each platform\'s own website. You can edit any value. Every Create, Check and Schedule prompt uses these rows.')+'</h3><p class="muted">Checked on '+esc(S.fmtDate)+' against each platform\'s help pages or guides (source per row). Values confirmed by real rejections are kept.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Shape</th><th>Size (px)</th><th>Length</th><th>File</th><th>Text limits</th><th>Note</th><th>Checked on</th><th>Source</th></tr></thead><tbody>'+S.fmt.map((r,i)=>'<tr><td><b>'+esc(r.item)+'</b></td>'+['shape','size','len','file','text','note'].map(f=>'<td><label class="sr" for="fm'+i+f+'">'+f+'</label><input type="text" id="fm'+i+f+'" data-s="fmt.'+i+'.'+f+'" value="'+esc(r[f])+'" style="min-width:'+(f==='note'?'220':'120')+'px"></td>').join('')+'<td><label class="sr" for="fm'+i+'c">checked on</label><input type="date" id="fm'+i+'c" data-s="fmt.'+i+'.checked" value="'+esc(r.checked||S.fmtDate)+'"></td><td>'+(/^https:\/\//.test(r.src)?'<a href="'+esc(r.src)+'" target="_blank" rel="noopener">'+esc(r.sn||'Source')+'</a>':esc(r.sn||''))+'</td></tr>').join('')+'</tbody></table></div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="fmtreset">Reset to the checked values</button></div></div>';
+ const postsTbl=ps.length?'<div class="card"><h3>Your posts</h3><p class="muted">'+statusCount+'</p><table class="stack"><thead><tr><th>Post</th><th>When</th><th>Where</th><th>Topic</th><th>Status</th><th>Posted</th><th>Actions</th></tr></thead><tbody>'+ps.map(p=>'<tr><td><b>'+esc(p.id)+'</b></td><td>'+esc(p.date)+' '+esc(p.time)+'</td><td>'+esc(p.platform)+' · '+esc(p.placement)+' · '+esc(p.format)+'</td><td>'+esc(p.topic)+'</td><td><span class="st'+(p.status==='posted'?' ok':'')+(p.qa==='FIX'||p.failed?' bad':'')+'">'+esc(p.qa==='FIX'?'needs fix':p.failed?'schedule failed':p.status)+'</span></td><td><input type="checkbox" aria-label="Posted '+esc(p.id)+'" data-ch="posted" data-id="'+esc(p.id)+'"'+(p.status==='posted'?' checked':'')+'></td><td>'+(p.qa==='FIX'?'<button class="btn sm" data-act="cpfixpost" data-id="'+esc(p.id)+'">Copy fix prompt</button>':'')+((p.qa==='FIX'||p.failed)?'<button class="btn sm" data-act="addlesson" data-id="'+esc(p.id)+'">Add as a lesson</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'';
+ const opts=ps.map(p=>'<option value="'+esc(p.id)+'"'+(S.createIds[0]===p.id?' selected':'')+'>'+esc(p.id+' · '+p.date+' · '+p.platform+' '+p.placement+' · '+p.topic)+'</option>').join('');
+ const weeks=[...new Set(ps.map(weekOf))].sort((a,b)=>a-b);
+ const createCard='<div class="card'+(ps.length&&!ps.some(p=>p.status!=='planned')?' go':'')+'"><h3>2. Create</h3><div class="tabs" role="radiogroup" aria-label="What to create">'+[['one','One post'],['week','A whole week'],['repurpose','Repurpose one idea']].map(([k,l])=>'<button class="btn sm" role="radio" aria-checked="'+(S.createSel===k)+'" aria-selected="'+(S.createSel===k)+'" data-act="csel" data-k="'+k+'">'+l+'</button>').join('')+'</div><div style="margin-top:10px">'+
+  (S.createSel==='one'?(ps.length?'<label class="lab" for="cone">Post</label><select id="cone" data-ch="cone">'+(S.createIds[0]?'':'<option value="">Choose a post</option>')+opts+'</select>':'<p class="muted">Paste a CALENDAR first.</p>'):S.createSel==='week'?(ps.length?'<label class="lab" for="cwk">Week</label><select id="cwk" data-ch="cwk">'+weeks.map(w=>'<option value="'+w+'"'+(+S.createIds[0]===w?' selected':'')+'>Week '+w+' ('+ps.filter(p=>weekOf(p)===w).length+' posts)</option>').join('')+'</select>':'<p class="muted">Paste a CALENDAR first.</p>'):
+  '<div class="fld"><label class="lab" for="ridea">Your idea</label><textarea id="ridea" data-s="repIdea" placeholder="One idea, for example: three questions to ask before hiring a CA">'+esc(S.repIdea||'')+'</textarea></div><div class="ticks" style="margin-top:8px">'+['Instagram Reel','Instagram feed','Instagram Story','Facebook feed','Facebook Story','LinkedIn feed','LinkedIn carousel','YouTube Shorts'].map(x=>'<label><input type="checkbox" data-ch="rplat" value="'+x+'"'+((S.repPlats||[]).includes(x)?' checked':'')+'>'+x+'</label>').join('')+'</div>')+
+  '</div><div class="row" style="margin-top:10px"><button class="btn ink" data-act="cpcreate">Copy Create prompt</button></div></div>';
+ return '<div class="card"><h2>8 Run your presence</h2><p class="lead">Plan → create → check → schedule → log. Every prompt carries your format table, posting preferences and all active lessons, so posts are right the first time.</p></div>'+fmt+
+ '<div class="card'+(!ps.length?' go':'')+'"><h3>1. Plan</h3><p>A prompt for your Project chat that makes a 4-week calendar spreadsheet and ends with a CALENDAR block. Paste that block in the Log box below.</p><button class="btn '+(!ps.length?'next':'ink')+'" data-act="cpplan">Copy Plan prompt</button></div>'+createCard+
+ '<div class="card"><h3>3. Check</h3><p>A quality-check prompt for the same chat. It re-checks every file and caption and runs an originality check, returning a QA REPORT.</p><button class="btn ink" data-act="cpqa"'+(ps.length?'':' disabled')+'>Copy Check prompt</button></div>'+
+ '<div class="card"><h3>4. Schedule</h3><p>A Claude in Chrome prompt for the posts that passed: LinkedIn composer and Meta Business Suite, a "yes" before every Schedule click. Returns a SCHEDULE LOG.</p><button class="btn ink" data-act="cpsched"'+(ps.some(p=>p.status==='checked')?'':' disabled')+'>Copy Schedule prompt ('+ps.filter(p=>p.status==='checked').length+')</button></div>'+
+ '<div class="card"><h3>5. Log</h3><p class="muted">Paste a CALENDAR, CREATE LOG, QA REPORT, SCHEDULE LOG, LIVE CHECK or REVIEW here. The app recognises it.</p><label class="sr" for="runPaste">Paste a log</label><textarea id="runPaste" class="mono big"></textarea><div class="row"><button class="btn ink" data-act="readrun">Read pasted log</button><button class="btn" data-act="cplive"'+(ps.some(p=>p.status==='scheduled')?'':' disabled')+'>Copy "what went live" prompt</button></div><p class="muted" id="runMsg" aria-live="polite"></p></div>'+postsTbl+
+ '<div class="card"><h3>6. Weekly review</h3><p>Claude in Chrome reads last week\'s posts, lists comments needing replies (drafts only, never sends) and suggests next week\'s changes. Paste its REVIEW block in the Log box; it goes into your diary.</p><button class="btn ink" data-act="cpreview">Copy weekly review prompt</button></div>'};
+ACT.cpplan=()=>copyPrompt(planPrompt(),WHERE_PROJECT+' Then paste the CALENDAR block into the Log box.');
+ACT.csel=a=>{S.createSel=a.dataset.k;S.createIds=a.dataset.k==='one'&&S.posts[0]?[S.posts[0].id]:a.dataset.k==='week'?['1']:[];save();render()};
+CH.cone=t=>{S.createIds=[t.value];save()};CH.cwk=t=>{S.createIds=[t.value];save()};
+CH.rplat=t=>{const a=S.repPlats||[];S.repPlats=t.checked?[...new Set(a.concat(t.value))]:a.filter(x=>x!==t.value);save()};
+ACT.cpcreate=()=>{let posts,idea=null;if(S.createSel==='repurpose'){idea=(S.repIdea||'').trim();if(!idea){toast('Write your idea first.');return}const pl=S.repPlats||[];if(!pl.length){toast('Tick at least one platform.');return}posts=pl.map((x,i)=>{const[platform,...rest]=x.split(' ');const placement=rest.join(' ');return{id:'R'+(i+1),date:'',time:'',platform:platform==='YouTube'?'YouTube':platform,placement,format:/Reel|Story|Shorts/.test(placement)?'video':/carousel/.test(placement)?'carousel':'image',topic:idea.slice(0,60)}})}else{if(S.createSel==='one'&&!S.createIds[0]&&S.posts[0])S.createIds=[S.posts[0].id];posts=createSet();if(!posts.length){toast('Choose a post or week first.');return}}
+ copyPrompt(createPrompt(posts,idea),WHERE_PROJECT+' Then paste its CREATE LOG into the Log box.')};
+ACT.cpqa=()=>{const ps=S.posts.filter(p=>p.status==='created');const set=ps.length?ps:createSet();if(!set.length){toast('Create some posts first.');return}copyPrompt(qaPrompt(set),WHERE_PROJECT+' Then paste the QA REPORT into the Log box.')};
+ACT.cpsched=()=>copyPrompt(schedulePrompt(S.posts.filter(p=>p.status==='checked')),WHERE_CHROME+' Then paste the SCHEDULE LOG into the Log box.');
+ACT.cplive=()=>copyPrompt(livePrompt(S.posts.filter(p=>p.status==='scheduled')),WHERE_CHROME+' Then paste the LIVE CHECK into the Log box.');
+ACT.cpreview=()=>copyPrompt(reviewPrompt(),WHERE_CHROME+' Then paste the REVIEW block into the Log box.');
+ACT.cpfixpost=a=>{const p=S.posts.find(x=>x.id===a.dataset.id);copyPrompt(fixPostPrompt(p),WHERE_PROJECT+' Then paste the QA REPORT into the Log box.')};
+ACT.fmtreset=()=>ask('Reset the format table to the checked values? Your edits to it will be lost.','Reset',()=>{S.fmt=clone(FMT);S.fmtDate=TODAY_CHECKED;save();render()});
+CH.posted=t=>{const p=S.posts.find(x=>x.id===t.dataset.id);if(!p)return;if(t.checked){p.prev=p.status;p.status='posted';log('post',p.id+' posted: '+p.topic,(p.platform||'').toLowerCase())}else p.status=p.prev&&p.prev!=='posted'?p.prev:'scheduled';save();render()};
+ACT.addlesson=a=>{const p=S.posts.find(x=>x.id===a.dataset.id);lessonDialog((p.failed?'Scheduling '+p.platform+' '+p.placement+': ':'Quality check on '+p.platform+' '+p.placement+': ')+(p.qaNote||p.failNote||''))};
+function lessonDialog(pref){openDlg('<h3>Add as a lesson</h3><p class="muted">Write it as a rule for next time. Active lessons go into every prompt in section 8.</p><label class="sr" for="nl">Lesson</label><textarea id="nl">'+esc(pref)+'</textarea><div class="row"><button class="btn ink" data-x="save">Save lesson</button></div>',b=>{b.querySelector('[data-x=save]').onclick=()=>{const t=b.querySelector('#nl').value.trim();if(!t)return;const n=S.lessons.reduce((m,l)=>Math.max(m,+l.id.slice(1)||0),0)+1;S.lessons.push({id:'L'+n,text:t,on:true});log('lesson','New lesson: '+t);save();closeDlg();render();toast('Lesson added. It goes into every section 8 prompt.')}})}
+function cells(line){let c=line.split('|').map(x=>x.trim());if(c[0]==='')c.shift();if(c.length&&c[c.length-1]==='')c.pop();return c}
+function readRun(t){const msgs=[];let mode=null,n={cal:0,cre:0,qa:0,sch:0,live:0};
+ const ri=t.search(/^\s*#*\s*\**REVIEW\b/im);let body=t;if(ri>=0){const rv=t.slice(ri).trim();S.reviews.unshift({date:today(),text:rv.slice(0,8000)});log('review','Weekly review: '+rv.replace(/^.*REVIEW\**\s*/i,'').replace(/\s+/g,' ').slice(0,200));msgs.push('Review saved to your diary.');body=t.slice(0,ri)}
+ for(const raw of body.split(/\r?\n/)){const line=raw.trim();if(/^#*\s*\**\s*CALENDAR/i.test(line)){mode='cal';continue}if(/^#*\s*\**\s*CREATE LOG/i.test(line)){mode='cre';continue}if(/^#*\s*\**\s*QA REPORT/i.test(line)){mode='qa';continue}if(/^#*\s*\**\s*SCHEDULE LOG/i.test(line)){mode='sch';continue}if(/^#*\s*\**\s*LIVE CHECK/i.test(line)){mode='live';continue}
+  if(!line.includes('|'))continue;const c=cells(line);if(!c.length||!/^[PR]\d+$/i.test(c[0]))continue;const id=c[0].toUpperCase();const u=x=>(x||'').toUpperCase();
+  let m=mode;if(!m){if(c.length>=7&&/\d{4}-\d{2}-\d{2}|\d{1,2}[\/ ]\w+/.test(c[1]))m='cal';else if(c.length>=3&&/^(PASS|FIXED)$/.test(u(c[2])))m='cre';else if(/^(PASS|FIX)$/.test(u(c[1])))m='qa';else if(/^(SCHEDULED|SKIPPED|FAILED)$/.test(u(c[1])))m='sch';else if(/^(POSTED|NOT FOUND)$/.test(u(c[1])))m='live'}
+  let p=S.posts.find(x=>x.id===id);
+  if(m==='cal'&&c.length>=7){const o={id,date:c[1],time:c[2],platform:c[3],placement:c[4],format:c[5],topic:c.slice(6).join(' | ')};if(p)Object.assign(p,o);else S.posts.push(Object.assign(o,{status:'planned'}));n.cal++}
+  else if(!p)continue;
+  else if(m==='cre'){p.files=c[1]||'';p.createNote=c[3]||'';advance(p,'created');n.cre++}
+  else if(m==='qa'){const r=u(c[1]);p.qa=r;p.qaNote=c.slice(2).join(' | ');if(r==='PASS'){advance(p,'checked');}else if(r==='FIX'&&p.status==='checked')p.status='created';n.qa++;log('qa',p.id+' QA '+r+(p.qaNote?': '+p.qaNote:''),(p.platform||'').toLowerCase())}
+  else if(m==='sch'){const r=u(c[1]);if(r==='SCHEDULED'){advance(p,'scheduled');p.failed=false;p.firstLine=c[4]||''}else if(r==='FAILED'){p.failed=true;p.failNote=c.slice(2).join(' | ')}n.sch++;log('schedule',p.id+' '+r.toLowerCase()+' for '+(c[2]||p.platform)+' '+(c[3]||''),(p.platform||'').toLowerCase())}
+  else if(m==='live'){if(u(c[1])==='POSTED'){advance(p,'posted');log('post',p.id+' confirmed live',(p.platform||'').toLowerCase())}n.live++}}
+ if(n.cal){S.posts.sort((a,b)=>(+a.id.slice(1))-(+b.id.slice(1)));log('plan','Planned '+n.cal+' posts from the CALENDAR');msgs.push(n.cal+' posts in your calendar.')}
+ if(n.cre)msgs.push(n.cre+' posts marked created.');if(n.qa)msgs.push(n.qa+' QA lines read.');if(n.sch)msgs.push(n.sch+' schedule lines read.');if(n.live)msgs.push(n.live+' live checks read.');
+ save();render();const out=msgs.join(' ')||'Nothing recognised. Paste the whole block, including its heading line.';const el=$('#runMsg');if(el)el.textContent=out;toast(out)}
+ACT.readrun=()=>{const t=$('#runPaste').value;if(!t.trim()){toast('Paste a log first.');return}readRun(t)};
+// ---------- Section 9: Business workflows ----------
+const wfList=()=>S.src.buildFor==='All'?WORKFLOWS:WORKFLOWS.filter(w=>w.cats.includes(S.src.buildFor));
+function wfPrompt(k){const d=dom();const svc=(S.f.services||'[my services]').replace(/\s+/g,' ').slice(0,400);const P={
+ price:'Design 3 packages with prices from my services and fees: '+svc+'\n- Use my fees exactly as given; any new price is a "Suggestion – check".\n- Show a simple fee table, what each package includes, and who it suits.\n- Follow my professional rules on advertising and claims.',
+ landing:'Write a one-page landing page for my main offer ('+svc.slice(0,160)+').\nSections: headline, a 1–2 sentence direct answer, who it is for, what is included, how it works, FAQ (5 real questions), proof from my pack only, call to action ('+S.prefs.cta+').\nAlso give a JSON-LD LocalBusiness snippet with areaServed ('+(S.f.city||'[city]')+') and sameAs links to my profiles.\nGive me the page as a file; do not publish it anywhere.',
+ proposal:'Draft a proposal for a new client enquiry. Use [client name] and [requirement] placeholders; I will fill them in.\nInclude scope, timeline, fee from my fee list (or [to confirm]), what I need from the client, and next step.\nIf the Gmail connector is connected in this chat, save it as a Gmail draft and never send it. If not, give me the text to paste.',
+ crm:'Set up a simple CRM sheet'+(S.driveFolder?' in my Drive folder':'')+' with columns: enquiry date, source, need, stage, next step, next date, value [to confirm], notes. Use no client personal data in this chat: use [client] placeholders.\nThen draft 3 follow-up messages (day 2, day 7, day 21) in my tone. Drafts only.',
+ bills:'If the Gmail or Google Drive connector is connected in this chat, find bills and invoices I received in the last 30 days and list vendor, amount, due date and status; flag duplicates and anything unusual. Never pay, approve or reply to anything. If no connector is connected, give me a checklist to do it by hand.',
+ overdue:'Draft reminder messages for overdue payments. My situation: '+(S.f.overdue||'[to confirm]')+'\nWrite 3 versions: a gentle first reminder, a firm second reminder, and a final note before stopping work. Use [client] and [invoice number] placeholders. Drafts only, never send.',
+ feedback:'Create a 5-question client feedback form and a short message asking for feedback (draft only).\nExplain how I may use answers as proof within my professional rules ('+(S.f.rules||(d?d.rules:'')).replace(/\s+/g,' ').slice(0,200)+'), and when I must not.',
+ capacity:'Build a capacity plan for '+(d?d.run.toLowerCase():'my main work')+'.\nUse my team as I typed it: '+(S.f.team_size||'[team size]')+'; '+(S.f.team_roles||'[roles]').replace(/\s+/g,' ').slice(0,200)+'. Busy and quiet months: '+(S.f.busy||'[to confirm]')+'.\nShow weekly capacity vs expected demand in a table, the bottleneck, and a one-page SOP for the main process.',
+ job:'Write a job post and an interview kit for the role I need most (ask me which role first).\nInclude: role summary, responsibilities, must-haves, nice-to-haves, pay [to confirm], 8 interview questions with what a good answer shows, and a simple scoring sheet. No discriminatory criteria (age, gender, religion, caste, marital status).',
+ apps:'Design three small Claude apps for my business:\n1. Fixed rules: '+(d?d.app:'a quote calculator')+' (no AI needed, my rules and fees only).\n2. AI-powered: an app that drafts something I do often, using my pack.\n3. Upload: an app where I upload a document and get a checked summary.\nFor each: purpose, inputs, outputs, rules, and a ready build prompt I can give Claude.'}[k];
+ return pre(false)+'\n\n'+P+'\n\n'+ASKLINE}
+function wfAuditPrompt(k,result){return PREFIX+'\nScore this result from 0 to 10 against my Context Pack: facts (nothing invented), guardrails, professional rules, tone, and whether it does the job. Start with the line "SCORE: n/10", then list the fixes needed, most important first.\n\nMy key facts:\n'+shortFacts()+'\n\nTask was: '+WORKFLOWS.find(w=>w.k===k).l+'\n\nResult to score:\n'+result.slice(0,40000)}
+const wfCurrent=()=>{const l=wfList();const i=l.findIndex(w=>!S.wf.st[w.k]);return i<0?l.length-1:i};
+R.flows=()=>{const l=wfList();if(S.wf.cur>=l.length)S.wf.cur=0;const w=l[S.wf.cur];const st=S.wf.st[w.k];const earlier=l.slice(0,S.wf.cur).filter(x=>S.wf.st[x.k]!=='done');const res=S.wf.res[w.k];
+ return '<div class="card"><h2>9 Business workflows</h2><p class="lead">Ready prompts filled from your Context Pack, for "'+esc(S.src.buildFor)+'". Copy one into your Claude Project chat. Anything that would send, pay or post stays a draft.</p><div class="row"><label class="sr" for="wfsel">Workflow</label><select id="wfsel" data-ch="wfsel" style="max-width:420px">'+l.map((x,i)=>'<option value="'+i+'"'+(i===S.wf.cur?' selected':'')+'>'+(i+1)+'. '+esc(x.l)+(S.wf.st[x.k]==='done'?' ✓':S.wf.st[x.k]==='skip'?' (skipped)':'')+'</option>').join('')+'</select><span class="st'+(st==='done'?' ok':'')+'">'+(st==='done'?'Done':st==='skip'?'Skipped':'Not done')+'</span></div></div>'+
+ (earlier.length?'<p class="note red">Earlier steps not done: '+esc(earlier.map(x=>x.l).join(', '))+'</p>':'')+
+ '<div class="card'+(!st?' go':'')+'"><h3>'+(S.wf.cur+1)+'. '+esc(w.l)+'</h3><textarea class="mono" readonly style="min-height:200px" aria-label="Prompt">'+esc(wfPrompt(w.k))+'</textarea><div class="row" style="margin-top:10px"><button class="btn '+(!st?'next':'ink')+'" data-act="wfcopy">Copy prompt</button><button class="btn" data-act="wfdone">Mark done</button><button class="btn" data-act="wfskip">Skip</button><button class="btn" data-act="wfundo"'+(st?'':' disabled')+'>Mark not done</button></div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="wfprev"'+(S.wf.cur>0?'':' disabled')+'>Previous</button><button class="btn sm" data-act="wfnext"'+(S.wf.cur<l.length-1?'':' disabled')+'>Next</button><button class="btn sm" data-act="wfcurrent">Go to current</button></div></div>'+
+ '<div class="card"><h3>Audit result'+help('Paste what Claude produced. It is scored 0–10 against your Context Pack, with fixes.')+'</h3><label class="sr" for="wfres">Result</label><textarea id="wfres" class="mono big" placeholder="Paste the result here"></textarea><div class="row"><button class="btn ink" data-act="wfaudit">Audit result</button></div>'+(res?'<div class="note" style="margin-top:10px"><b>'+esc(res.score||'Audit')+'</b> · '+esc(res.date)+'<div style="white-space:pre-wrap;margin-top:6px">'+esc(res.text.slice(0,3000))+'</div></div>':'')+'</div>'};
+CH.wfsel=t=>{S.wf.cur=+t.value;save();render()};
+ACT.wfprev=()=>{S.wf.cur=Math.max(0,S.wf.cur-1);save();render()};ACT.wfnext=()=>{S.wf.cur=Math.min(wfList().length-1,S.wf.cur+1);save();render()};ACT.wfcurrent=()=>{S.wf.cur=wfCurrent();save();render()};
+ACT.wfcopy=()=>{const w=wfList()[S.wf.cur];const doCopy=()=>copyPrompt(wfPrompt(w.k),WHERE_PROJECT);if(S.wf.st[w.k]==='done')ask('"'+w.l+'" is already done. Run it again?','Copy it again',doCopy);else doCopy()};
+ACT.wfdone=()=>{const w=wfList()[S.wf.cur];S.wf.st[w.k]='done';log('workflow','Workflow done: '+w.l);save();render()};
+ACT.wfskip=()=>{const w=wfList()[S.wf.cur];S.wf.st[w.k]='skip';save();render()};
+ACT.wfundo=()=>{const w=wfList()[S.wf.cur];delete S.wf.st[w.k];save();render()};
+ACT.wfaudit=()=>{const w=wfList()[S.wf.cur];const r=$('#wfres').value.trim();if(!r){toast('Paste the result first.');return}runAI({title:'Audit result: '+w.l,prompt:wfAuditPrompt(w.k,r),apply:t=>{const m=t.match(/SCORE:\s*(\d+(?:\.\d)?)\s*\/\s*10/i);S.wf.res[w.k]={score:m?'Score '+m[1]+'/10':'Audit',text:t.trim(),date:today()};log('workflow',w.l+' audited'+(m?': '+m[1]+'/10':''));save();render()}})};
+
+// ---------- Section 10: Diary ----------
+R.diary=()=>{const f=S.dfilter;const items=S.diary.filter(d=>f==='all'||d.p===f||(f==='general'&&d.p==='all'));const aud=PLATFORMS.filter(p=>S.audits[p.k]&&S.audits[p.k].base);
+ return '<div class="card"><h2>10 Diary</h2><p class="lead">Everything that happened, with dates: your pack, audits and scores, fixes applied and verified, posts and reviews.</p><div class="row"><button class="btn ink" data-act="dcopy">Copy diary as Markdown</button>'+(DL?'<button class="btn" data-act="ddl">Download</button>':'')+'<button class="btn" data-act="dprefs">Edit posting preferences</button></div></div>'+
+ '<div class="card"><h3>Timeline</h3><div class="row"><label class="lab" for="dfil">Show</label><select id="dfil" data-s="dfilter" data-rr style="max-width:220px">'+[['all','Everything'],['general','General'],...PLATFORMS.map(p=>[p.k,p.l])].map(([k,l])=>'<option value="'+k+'"'+(f===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(items.length?'<ul class="list" style="margin-top:10px">'+items.slice(0,300).map(d=>'<li style="align-items:baseline"><span class="muted" style="white-space:nowrap">'+esc(d.t)+'</span><span class="st">'+esc(d.type)+'</span><span>'+esc(d.text)+'</span></li>').join('')+'</ul>':'<p class="muted">Nothing here yet.</p>')+'</div>'+
+ '<div class="card"><h3>Scores</h3>'+(aud.length?aud.map(p=>'<h3>'+p.l+'</h3>'+scoreBars(S.audits[p.k]).replace(/^<div class="card"><h3>Scores<\/h3>/,'<div>')).join(''):'<p class="muted">No audits yet. Audit a platform in section 7.</p>')+'</div>'+
+ '<div class="card" id="lessons"><h3>Lessons</h3><p class="lead">Active lessons go into every prompt in section 8.</p><ul class="list">'+S.lessons.map((l,i)=>'<li class="item"><div class="hd"><label class="chk" style="border:0;padding:0"><input type="checkbox" data-ch="lon" data-i="'+i+'"'+(l.on?' checked':'')+'>Active</label><button class="btn sm" data-act="ldel" data-i="'+i+'">Delete</button></div><label class="sr" for="les'+i+'">Lesson '+(i+1)+'</label><textarea id="les'+i+'" data-les="'+i+'" style="min-height:64px">'+esc(l.text)+'</textarea></li>').join('')+'</ul><div class="row" style="margin-top:10px"><button class="btn ink" data-act="ladd">Add a lesson</button></div></div>'+
+ (S.reviews.length?'<div class="card"><h3>Weekly reviews</h3>'+S.reviews.slice(0,8).map(r=>'<details><summary>'+esc(r.date)+'</summary><div style="white-space:pre-wrap">'+esc(r.text)+'</div></details>').join('')+'</div>':'')};
+CH.lon=t=>{S.lessons[+t.dataset.i].on=t.checked;save()};
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.les!=null){S.lessons[+t.dataset.les].text=t.value;save()}});
+ACT.ldel=a=>{const i=+a.dataset.i;ask('Delete this lesson?','Delete',()=>{S.lessons.splice(i,1);save();render()})};
+ACT.ladd=()=>lessonDialog('');
+ACT.dprefs=()=>go('setup',()=>{const c=$('#card_prefs');if(c){c.scrollIntoView({block:'start'});const i=c.querySelector('input');i&&i.focus()}});
+function diaryMD(){const L=['# Smart Business Diary: '+bname(),'','Exported '+nowStamp()+'.',''];L.push('## Context Pack',S.pack.built?'Built '+S.pack.date+'.':S.pack.copied?'Build prompt copied.':'Not built yet.','');
+ L.push('## Scores');for(const p of PLATFORMS){const a=S.audits[p.k];if(!a||!a.base)continue;L.push('### '+p.l,'| Pillar | Before ('+a.base.date+') | After'+(a.after?' ('+a.after.date+')':'')+' |','|---|---|---|');for(const q of PILLARS){const b=a.base.scores[q],f=a.after&&a.after.scores[q];L.push('| '+q+' | '+(b?b[0]+'/'+b[1]:'–')+' | '+(f?f[0]+'/'+f[1]:'–')+' |')}L.push('')}
+ L.push('## Posts');for(const p of S.posts)L.push('- '+p.id+' · '+p.date+' '+p.time+' · '+p.platform+' '+p.placement+' · '+p.topic+' · '+p.status);L.push('');
+ L.push('## Lessons');S.lessons.forEach((l,i)=>L.push((i+1)+'. '+(l.on?'':'(off) ')+l.text));L.push('');
+ L.push('## Timeline');for(const d of S.diary)L.push('- '+d.t+' · '+d.type+(d.p!=='all'?' · '+d.p:'')+' · '+d.text);
+ if(S.reviews.length){L.push('','## Weekly reviews');for(const r of S.reviews)L.push('### '+r.date,r.text,'')}
+ return L.join('\n')}
+ACT.dcopy=()=>copyText(diaryMD(),'Paste it into a document or your Claude Project.');
+ACT.ddl=()=>download('Smart_Business_Diary_'+fileSafe(bname())+'_'+today()+'.md',diaryMD());
+// ---------- Start ----------
+load();
+{const h=location.hash.slice(1);if(SECTIONS.some(s=>s.id===h))S.cur=h}
+if(S.cur&&SECTIONS.find(s=>s.id===S.cur).n>=6&&!unlocked())S.cur='pack';
+render();
+$('#mode').textContent='Checking whether Claude can answer inside this page…';
+if(window.claude&&typeof window.claude.use==='function'){
+ const t=setTimeout(()=>{if(!modeKnown)setMode('paste')},12000);
+ window.claude.use('sample').then(s=>{clearTimeout(t);if(s){SAMPLE=s;setMode('claude')}else setMode('paste')}).catch(()=>{clearTimeout(t);setMode('paste')});
+ window.claude.use('downloads').then(d=>{DL=d||null;if(S.cur==='diary')render()}).catch(()=>{});
+ window.claude.use('desktop').then(async d=>{if(!d)return;
+  if(d.app&&d.app.dock){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#ffd84a';x.beginPath();x.roundRect(16,16,224,224,48);x.fill();x.fillStyle='#101418';x.fillRect(64,56,128,152);x.fillStyle='#ffd84a';for(const y of[92,122,152])x.fillRect(84,y,88,10);x.fillStyle='#2bff88';x.fillRect(64,56,20,152);d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(e){}}
+  if(d.window)return;const b=$('#instBtn');let st='unavailable';try{st=await d.install.state()}catch(e){}
+  const show=s=>{if(s==='available'){b.textContent='Install as desktop app';b.hidden=false}else if(s==='installed'&&d.install.open){b.textContent='Open desktop app';b.hidden=false}else b.hidden=true};show(st);
+  b.onclick=async()=>{try{if(b.textContent.startsWith('Open')){await d.install.open()}else{const r=await d.install.request();if(r==='installed'){toast('Installing… find Smart Business Diary with your other apps.');show('installed')}else if(r==='failed')toast('The install did not finish. Try again from the Claude desktop app.')}}catch(e){toast('Install is available from the Claude desktop app.')}}}).catch(()=>{});
+ window.claude.use('user').then(async u=>{if(u){try{ME=await u.me();showMe()}catch(e){}}}).catch(()=>{});
+}else setMode('paste');
+
+// Installable web app (own website): service worker + Chrome's install prompt
+if(!window.claude&&/^https?:$/.test(location.protocol)){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ let deferred=null;const ib=$('#instBtn');const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone()){ib.textContent='Install app';ib.hidden=false}});
+ window.addEventListener('appinstalled',()=>{ib.hidden=true;deferred=null;toast('Installed. Open Smart Business Diary from your desktop or Start menu.')});
+ ib.onclick=async()=>{if(!deferred){openDlg('<h3>Install the app</h3><p>In Chrome or Edge, click the install icon at the right end of the address bar (a screen with a down arrow), or open the browser menu and choose <b>Install Smart Business Diary</b>.</p>');return}deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome!=='accepted')ib.hidden=false;else ib.hidden=true};
+}
+try{if(localStorage.getItem('sbd_test')==='1')window.SBD={get S(){return S},set S(v){S=v},addFileText,readPresence,readRun,applyRead,setMode,encodeAll,decodeAll,render,privacyHits,go,createPrompt,createSet,detectLinks,save,load,setSample:s=>{SAMPLE=s}}}catch(e){}
+
+}
+</script>
+</body>
+</html>
